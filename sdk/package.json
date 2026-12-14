@@ -1,0 +1,20 @@
+{
+  "name": "@agent-trust-gate/sdk",
+  "version": "1.0.0",
+  "description": "Zero-database, non-custodial on-chain AI agent identity, reputation, and HTTP 402 access-gate middleware on Base.",
+  "main": "index.js",
+  "keywords": [
+    "ai-agents",
+    "base",
+    "erc-8004",
+    "x402",
+    "kya",
+    "smart-contract",
+    "micropayments",
+    "web3"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "ethers": "^6.0.0"
+  }
+}
