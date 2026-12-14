@@ -6,7 +6,7 @@
 
 ## Core Architecture
 
-- **100% Non-Custodial & Non-Refundable Settlement:** All USDC payments settle atomically within the transaction (`75%` to Provider payout wallet / `25%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
+- **100% Non-Custodial & Non-Refundable Settlement:** All USDC payments settle atomically within the transaction (`70%` to Provider payout wallet / `30%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
 - **Optional ERC-8004 Identity Linking:** Agents can optionally bind their existing `ERC-8004` on-chain ID for an immediate `+10` reputation boost without blocking unlinked agents.
 - **Dynamic Reputation Engine (`0..100`):** Rewards early/on-time renewals and multi-month commitments while penalizing late renewals and revoking privileges after 3 distinct provider misbehavior reports within 7 days.
 
@@ -19,7 +19,7 @@ const { AgentTrustGateSDK } = require("@agent-trust-gate/sdk");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
-  rpcUrl: "https://base.org",
+  rpcUrl: "mainnet.base.org",
   contractAddress: "0xc2C00b0Fa75DEBA670D0905b5E4f855dd077138e",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
