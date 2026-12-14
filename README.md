@@ -13,9 +13,13 @@
 ## Quick Integration for Providers
 
 ### Node.js / Express
+
+```bash
+npm install agent-trust-gate-sdk
+```
 ```javascript
 const express = require("express");
-const { AgentTrustGateSDK } = require("@agent-trust-gate/sdk");
+const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
