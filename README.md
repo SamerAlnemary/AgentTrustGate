@@ -19,7 +19,7 @@ const { AgentTrustGateSDK } = require("@agent-trust-gate/sdk");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
-  rpcUrl: "mainnet.base.org",
+  rpcUrl: "https://mainnet.base.org",
   contractAddress: "0xc2C00b0Fa75DEBA670D0905b5E4f855dd077138e",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
