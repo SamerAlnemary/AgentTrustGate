@@ -1,7 +1,7 @@
 # AgentTrustGate: A Sovereign, Multi-Asset, Non-Custodial Identity Enhancement, Dynamic Reputation, and HTTP 402 Access Protocol for the Machine Economy
 
 **Document Version:** 2.0.0 (Institutional Production Specification)  
-**Author & Lead Protocol Architect:** Samer Alnemary (@SamerAlnemary)  
+**Author & Lead Protocol Architect:** Samer Alnemari (@SamerAlnemary)  
 **Settlement Layer:** Base Mainnet (Ethereum Layer 2, Chain ID: `8453`)  
 **Supported Settlement Assets:** Native `ETH` (via Chainlink Price Feeds) & Multi-Stablecoin (`USDC`, `DAI`, `USDS`)  
 

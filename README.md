@@ -24,7 +24,7 @@ const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 const app = express();
 const gate = new AgentTrustGateSDK({
   rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0xc2C00b0Fa75DEBA670D0905b5E4f855dd077138e",
+  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
 
@@ -32,11 +32,15 @@ app.use("/api/data", gate.expressMiddleware());
 ```
 
 ### Python (Zero-Dependency)
+
+```bash
+pip install agent-trust-gate
+```
 ```python
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
-    contract_address="0xc2C00b0Fa75DEBA670D0905b5E4f855dd077138e",
+    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
     provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
 )
 
@@ -51,8 +55,13 @@ MIT
 ## Official Base Mainnet Deployment (Verified)
 
 - **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0xc2C00b0Fa75DEBA670D0905b5E4f855dd077138e` (Verified on BaseScan)
+- **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Verified on BaseScan)
 - **Accepted Settlement Assets:**
   - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing)
   - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
   - **DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
+
+### AI Agent MCP Server (Model Context Protocol)
+```bash
+npx agent-trust-gate-mcp
+```

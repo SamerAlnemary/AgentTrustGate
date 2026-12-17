@@ -1,0 +1,38 @@
+{
+  "name": "AgentTrustGate",
+  "version": "3.0.0",
+  "author": "Samer Alnemari",
+  "network": {
+    "name": "Base Mainnet",
+    "chainId": 8453,
+    "rpcUrl": "https://mainnet.base.org",
+    "explorerUrl": "https://basescan.org"
+  },
+  "contractAddress": "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  "termsHash": "0x4bb6f918e4deed2ae7fcb7a974df15f1d013b33b9f0529ae066296d888fd76ac",
+  "acceptedAssets": {
+    "ETH": {
+      "type": "native",
+      "oracle": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70"
+    },
+    "USDC": {
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "decimals": 6
+    },
+    "DAI": {
+      "address": "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb",
+      "decimals": 18
+    }
+  },
+  "integrations": {
+    "npmSdk": "agent-trust-gate-sdk",
+    "pythonSdk": "agent-trust-gate",
+    "mcpServer": "agent-trust-gate-mcp",
+    "sponsoredPaymentFunctions": [
+      "buyProviderHourlyPassFor(address,address,uint256,address,bool)",
+      "buyProviderHourlyPassWithETHFor(address,address,uint256,bool)",
+      "purchaseTierFor(address,uint8,uint8,address,bool)",
+      "purchaseTierWithETHFor(address,uint8,uint8,bool)"
+    ]
+  }
+}

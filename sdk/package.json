@@ -1,6 +1,6 @@
 {
   "name": "agent-trust-gate-sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-database, non-custodial on-chain AI agent identity, reputation, and HTTP 402 access-gate middleware on Base.",
   "main": "index.js",
   "keywords": [

@@ -1,0 +1,16 @@
+Business Source License 1.1 (BSL-1.1)
+
+Licensed Work: AgentTrustGate Core Smart Contracts (contracts/)
+Licensor: Samer Alnemari
+Copyright (c) 2026 Samer Alnemari. All Rights Reserved.
+
+Additional Use Grant:
+Permission is granted to integrate with, call, and build client applications against the official deployed AgentTrustGate smart contracts on Base Mainnet without restriction.
+
+Commercial Cloning Restriction:
+Production deployment of modified or unmodified copies of the Licensed Work as a competing commercial access-gate or agent-reputation protocol is prohibited until the Change Date.
+
+Change Date: 2030-12-31
+Change License: MIT License
+
+Note: Client SDKs and MCP integrations located in sdk/, sdk-python/, and mcp-server/ are licensed separately under the permissive MIT License to encourage universal developer adoption.

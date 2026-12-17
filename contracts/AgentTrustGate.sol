@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity 0.8.24;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
@@ -7,27 +7,65 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 
+/// Minimal interface for optional ERC-8004 agent identity ownership verification.
 interface IERC8004Registry {
+    /// @notice Executes protocol state transition or read-only query.
     function ownerOf(uint256 agentId) external view returns (address);
 }
 
+/// Chainlink decentralized price feed interface for real-time ETH/USD quoting.
 interface AggregatorV3Interface {
+    /// @notice Executes protocol state transition or read-only query.
     function latestRoundData()
         external
         view
         returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);
+
+    /// @notice Executes protocol state transition or read-only query.
+
     function decimals() external view returns (uint8);
 }
 
-/**
- * @title AgentTrustGate v2.0 (Sovereign Multi-Asset Edition)
- * @notice Non-custodial, autonomous on-chain AI agent identity enhancement,
- *         dynamic reputation engine, and prepaid access-pass protocol supporting
- *         Native ETH (via Chainlink) and multiple decentralized/centralized stablecoins.
- */
+/// @title AgentTrustGate v3.0 (Hardened Institutional Edition)
+/// @author Samer Alnemari
+/// @notice Non-custodial, autonomous on-chain AI agent identity enhancement, dynamic reputation engine, and multi-asset HTTP 402 access protocol.
+/// @dev Strictly non-custodial: zero third-party funds are retained in contract storage.
+/// Non-custodial, autonomous on-chain AI agent identity enhancement, dynamic reputation engine,
+/// and multi-asset prepaid access-pass protocol on Base Mainnet.
 contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
+    using Address for address payable;
+
+    error ZeroAddress();
+    error TermsNotAccepted();
+    error AgentIsSuspended();
+    error RegistryNotConfigured();
+    error IdentityAlreadyBound();
+    error NotERC8004Owner();
+    error InvalidHoursCount();
+    error ProviderNotActive();
+    error UnsupportedStablecoin();
+    error InsufficientEthSent();
+    error InvalidTierSelection();
+    error InvalidPlatinumCycle();
+    error NotActivePlatinumMaster();
+    error ExceedsFleetSeatLimit();
+    error InvalidFleetMember();
+    error MemberIsSuspended();
+    error OnlyActiveProvider();
+    error InvalidSeverityLevel();
+    error AgentAlreadySuspended();
+    error ReportCooldownActive();
+    error OracleNotConfigured();
+    error InvalidOraclePrice();
+    error StaleOraclePrice();
+    error InvalidBpsValue();
+    error PromoDiscountTooHigh();
+    error InvalidPriceBounds();
+    error InvalidStalenessWindow();
+    error AgentNotSuspended();
 
     enum Tier {
         None,
@@ -56,7 +94,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
     struct ProviderProfile {
         address payoutWallet;
-        uint256 customHourlyPrice;      // USD 6-decimal base (0 => defaultHourlyPrice)
+        uint256 customHourlyPrice;
         bytes32 metadataHash;
         bool active;
         uint256 totalRevenueUsd;
@@ -64,60 +102,97 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
     AggregatorV3Interface public ethUsdPriceFeed;
     IERC8004Registry public erc8004Registry;
+    /// @notice Protocol configuration or state storage variable.
     address public treasury;
+    /// @notice Protocol configuration or state storage variable.
     bytes32 public termsIpfsHash;
+    /// @notice Protocol configuration or state storage variable.
     uint256 public immutable launchTimestamp;
+    /// @notice Protocol configuration or state storage variable.
     uint256 public maxOracleStaleness = 3 hours;
 
-    // Multi-stablecoin support (e.g., USDC 6 decimals, DAI/USDS 18 decimals)
+    /// @notice Protocol configuration or state storage variable.
+
     mapping(address => bool) public acceptedStablecoins;
+    /// @notice Protocol configuration or state storage variable.
     mapping(address => uint8) public stablecoinDecimals;
 
-    // Institutional Ceiling Pricing (USD 6-decimal base, 1_000_000 = $1.00)
-    uint256 public defaultHourlyPrice = 250_000;          // $0.25
-    uint256 public silverMonthlyPrice = 49_000_000;       // $49.00
-    uint256 public silverQuarterlyPrice = 125_000_000;    // $125.00
-    uint256 public silverAnnualPrice = 470_000_000;       // $470.00
+    /// @notice Protocol configuration or state storage variable.
 
-    uint256 public goldMonthlyPrice = 129_000_000;        // $129.00
-    uint256 public goldQuarterlyPrice = 329_000_000;      // $329.00
-    uint256 public goldAnnualPrice = 1_238_000_000;       // $1,238.00
+    uint256 public defaultHourlyPrice = 250_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public silverMonthlyPrice = 49_000_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public silverQuarterlyPrice = 125_000_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public silverAnnualPrice = 470_000_000;
 
-    uint256 public platinumMonthlyPrice = 449_000_000;    // $449.00
-    uint256 public platinumAnnualPrice = 4_310_000_000;   // $4,310.00
+    /// @notice Protocol configuration or state storage variable.
 
-    // Early-adopter 1-cycle launch incentives
-    uint16 public silverPromoDiscountBps = 2000;          // 20% off first monthly cycle only
-    uint16 public goldPromoDiscountBps = 1500;            // 15% off first monthly cycle only
+    uint256 public goldMonthlyPrice = 129_000_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public goldQuarterlyPrice = 329_000_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public goldAnnualPrice = 1_238_000_000;
+
+    /// @notice Protocol configuration or state storage variable.
+
+    uint256 public platinumMonthlyPrice = 449_000_000;
+    /// @notice Protocol configuration or state storage variable.
+    uint256 public platinumAnnualPrice = 4_310_000_000;
+
+    /// @notice Protocol configuration or state storage variable.
+
+    uint16 public silverPromoDiscountBps = 2000;
+    /// @notice Protocol configuration or state storage variable.
+    uint16 public goldPromoDiscountBps = 1500;
+    /// @notice Protocol configuration or state storage variable.
     uint8 public constant MAX_PROMO_CYCLES = 1;
 
+    /// @notice Protocol configuration or state storage variable.
+
     uint8 public baseFleetSeats = 10;
-    uint8 public promoFleetBonusSeats = 2;                // 12 seats during first 60 days
+    /// @notice Protocol configuration or state storage variable.
+    uint8 public promoFleetBonusSeats = 2;
+    /// @notice Protocol configuration or state storage variable.
     uint256 public constant FLEET_PROMO_WINDOW = 60 days;
 
-    // Revenue split for provider-scoped hourly passes (70% provider / 30% treasury)
+    /// @notice Protocol configuration or state storage variable.
+
     uint16 public providerShareBps = 7000;
+    /// @notice Protocol configuration or state storage variable.
     uint16 public constant BPS_DENOMINATOR = 10_000;
 
+    /// @notice Protocol configuration or state storage variable.
+
     uint256 public constant REPORT_COOLDOWN = 24 hours;
+    /// @notice Protocol configuration or state storage variable.
     uint256 public constant REPORT_WINDOW = 7 days;
+    /// @notice Protocol configuration or state storage variable.
     uint8 public constant SUSPENSION_THRESHOLD = 3;
 
+    /// @notice Protocol configuration or state storage variable.
+
     mapping(address => AgentProfile) public agents;
+    /// @notice Protocol configuration or state storage variable.
     mapping(address => ProviderProfile) public providers;
     mapping(address => mapping(address => uint64)) public sitePassExpiry;
 
+    /// @notice Protocol configuration or state storage variable.
+
     mapping(address => address[]) public fleetMembers;
+    /// @notice Protocol configuration or state storage variable.
     mapping(address => uint8) public fleetMaxSeats;
 
     mapping(address => mapping(address => uint256)) public lastReportTime;
     mapping(address => uint256[]) private agentReportTimestamps;
     mapping(address => mapping(address => uint256)) private providerReportCycle;
+    /// @notice Protocol configuration or state storage variable.
     mapping(address => uint256) public agentReportCycle;
 
     event TermsAccepted(address indexed caller, bytes32 indexed termsHash, uint256 timestamp);
-    event StablecoinConfigured(address indexed token, bool accepted, uint8 decimals);
     event ProviderRegistered(address indexed provider, address indexed payoutWallet, uint256 customHourlyPrice, bytes32 metadataHash);
+    event StablecoinConfigured(address indexed token, bool accepted, uint8 decimals);
     event HourlyPassPurchased(address indexed agent, address indexed provider, address indexed paymentAsset, uint256 amountPaid, uint64 newExpiry);
     event TierPurchased(address indexed agent, Tier indexed tier, BillingCycle cycle, address indexed paymentAsset, uint256 amountPaid, uint64 newExpiry, uint8 newReputation);
     event ERC8004Bound(address indexed agent, uint256 indexed erc8004AgentId, uint8 newReputation);
@@ -125,8 +200,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
     event MisbehaviorReported(address indexed provider, address indexed agent, uint8 severity, uint8 newReputation);
     event AgentSuspended(address indexed agent, uint256 timestamp);
     event SuspensionResolved(address indexed agent, bool reinstated);
-    event ConfigUpdated(string parameter);
-
+    event ConfigUpdated(string indexed parameter);
     constructor(
         address _primaryStablecoin,
         address _ethUsdPriceFeed,
@@ -135,7 +209,9 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         bytes32 _termsIpfsHash,
         address _initialOwner
     ) Ownable(_initialOwner) {
-        require(_primaryStablecoin != address(0) && _treasury != address(0), "ZeroAddress");
+        if (_primaryStablecoin == address(0) || _treasury == address(0) || _initialOwner == address(0)) {
+            revert ZeroAddress();
+        }
         treasury = _treasury;
         ethUsdPriceFeed = AggregatorV3Interface(_ethUsdPriceFeed);
         erc8004Registry = IERC8004Registry(_erc8004Registry);
@@ -147,14 +223,17 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         stablecoinDecimals[_primaryStablecoin] = dec;
         emit StablecoinConfigured(_primaryStablecoin, true, dec);
     }
+
+    /// @notice Executes protocol state transition or read-only query.
+
     function registerProvider(
         address payoutWallet,
         uint256 customHourlyPrice,
         bytes32 metadataHash,
         bool acceptTerms
     ) external whenNotPaused {
-        require(acceptTerms, "TermsNotAccepted");
-        require(payoutWallet != address(0), "ZeroPayoutWallet");
+        if (!acceptTerms) revert TermsNotAccepted();
+        if (payoutWallet == address(0)) revert ZeroAddress();
 
         providers[msg.sender] = ProviderProfile({
             payoutWallet: payoutWallet,
@@ -168,15 +247,17 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit ProviderRegistered(msg.sender, payoutWallet, customHourlyPrice, metadataHash);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function bindERC8004Identity(uint256 erc8004AgentId, bool acceptTerms) external whenNotPaused {
         AgentProfile storage profile = agents[msg.sender];
-        require(!profile.suspended, "AgentSuspended");
+        if (profile.suspended) revert AgentIsSuspended();
         _enforceTerms(profile, msg.sender, acceptTerms);
-        require(address(erc8004Registry) != address(0), "RegistryNotSet");
-        require(profile.erc8004AgentId == 0, "AlreadyBound");
+        if (address(erc8004Registry) == address(0)) revert RegistryNotConfigured();
+        if (profile.erc8004AgentId != 0) revert IdentityAlreadyBound();
 
         address idOwner = erc8004Registry.ownerOf(erc8004AgentId);
-        require(idOwner == msg.sender, "NotERC8004Owner");
+        if (idOwner != msg.sender) revert NotERC8004Owner();
 
         profile.erc8004AgentId = erc8004AgentId;
         profile.reputation = _capRep(uint16(profile.reputation) + 10);
@@ -184,9 +265,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit ERC8004Bound(msg.sender, erc8004AgentId, profile.reputation);
     }
 
-    // =========================================================================
-    // HOURLY PASSES (STABLECOINS OR NATIVE ETH)
-    // =========================================================================
+    /// @notice Executes protocol state transition or read-only query.
 
     function buyProviderHourlyPass(
         address provider,
@@ -194,8 +273,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         address stablecoin,
         bool acceptTerms
     ) external nonReentrant whenNotPaused {
-        require(acceptedStablecoins[stablecoin], "UnsupportedStablecoin");
-        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(provider, hoursCount, acceptTerms);
+        if (!acceptedStablecoins[stablecoin]) revert UnsupportedStablecoin();
+        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(msg.sender, provider, hoursCount, acceptTerms);
 
         uint256 tokenTotal = _scaleUsdToToken(usdTotal, stablecoinDecimals[stablecoin]);
         uint256 providerCut = (tokenTotal * providerShareBps) / BPS_DENOMINATOR;
@@ -211,40 +290,36 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit HourlyPassPurchased(msg.sender, provider, stablecoin, tokenTotal, newExpiry);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function buyProviderHourlyPassWithETH(
         address provider,
         uint256 hoursCount,
         bool acceptTerms
     ) external payable nonReentrant whenNotPaused {
-        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(provider, hoursCount, acceptTerms);
+        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(msg.sender, provider, hoursCount, acceptTerms);
 
         uint256 ethRequired = quoteUsdInEth(usdTotal);
-        require(msg.value >= ethRequired, "InsufficientETH");
+        if (msg.value < ethRequired) revert InsufficientEthSent();
 
         uint256 providerCut = (ethRequired * providerShareBps) / BPS_DENOMINATOR;
         uint256 treasuryCut = ethRequired - providerCut;
+        uint256 refund = msg.value - ethRequired;
 
         if (providerCut > 0) {
-            (bool s1, ) = payable(payoutWallet).call{value: providerCut}("");
-            require(s1, "ProviderETHTransferFailed");
+            payable(payoutWallet).sendValue(providerCut);
         }
         if (treasuryCut > 0) {
-            (bool s2, ) = payable(treasury).call{value: treasuryCut}("");
-            require(s2, "TreasuryETHTransferFailed");
+            payable(treasury).sendValue(treasuryCut);
         }
-
-        uint256 refund = msg.value - ethRequired;
         if (refund > 0) {
-            (bool s3, ) = payable(msg.sender).call{value: refund}("");
-            require(s3, "ETHRefundFailed");
+            payable(msg.sender).sendValue(refund);
         }
 
         emit HourlyPassPurchased(msg.sender, provider, address(0), ethRequired, newExpiry);
     }
 
-    // =========================================================================
-    // GLOBAL TIERS (STABLECOINS OR NATIVE ETH)
-    // =========================================================================
+    /// @notice Executes protocol state transition or read-only query.
 
     function purchaseTier(
         Tier targetTier,
@@ -252,8 +327,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         address stablecoin,
         bool acceptTerms
     ) external nonReentrant whenNotPaused {
-        require(acceptedStablecoins[stablecoin], "UnsupportedStablecoin");
-        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(targetTier, cycle, acceptTerms);
+        if (!acceptedStablecoins[stablecoin]) revert UnsupportedStablecoin();
+        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(msg.sender, targetTier, cycle, acceptTerms);
 
         uint256 tokenPrice = _scaleUsdToToken(usdPrice, stablecoinDecimals[stablecoin]);
         IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
@@ -261,61 +336,154 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit TierPurchased(msg.sender, targetTier, cycle, stablecoin, tokenPrice, newExpiry, newRep);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function purchaseTierWithETH(
         Tier targetTier,
         BillingCycle cycle,
         bool acceptTerms
     ) external payable nonReentrant whenNotPaused {
-        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(targetTier, cycle, acceptTerms);
+        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(msg.sender, targetTier, cycle, acceptTerms);
 
         uint256 ethRequired = quoteUsdInEth(usdPrice);
-        require(msg.value >= ethRequired, "InsufficientETH");
-
-        (bool sent, ) = payable(treasury).call{value: ethRequired}("");
-        require(sent, "TreasuryETHTransferFailed");
+        if (msg.value < ethRequired) revert InsufficientEthSent();
 
         uint256 refund = msg.value - ethRequired;
+        payable(treasury).sendValue(ethRequired);
+
         if (refund > 0) {
-            (bool sRef, ) = payable(msg.sender).call{value: refund}("");
-            require(sRef, "ETHRefundFailed");
+            payable(msg.sender).sendValue(refund);
         }
 
         emit TierPurchased(msg.sender, targetTier, cycle, address(0), ethRequired, newExpiry, newRep);
     }
+
+    /// @notice Purchases an hourly provider pass on behalf of a specific beneficiary agent using an accepted stablecoin.
+    function buyProviderHourlyPassFor(
+        address beneficiaryAgent,
+        address provider,
+        uint256 hoursCount,
+        address stablecoin,
+        bool acceptTerms
+    ) external nonReentrant whenNotPaused {
+        if (!acceptedStablecoins[stablecoin]) revert UnsupportedStablecoin();
+        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(beneficiaryAgent, provider, hoursCount, acceptTerms);
+
+        uint256 tokenTotal = _scaleUsdToToken(usdTotal, stablecoinDecimals[stablecoin]);
+        uint256 providerCut = (tokenTotal * providerShareBps) / BPS_DENOMINATOR;
+        uint256 treasuryCut = tokenTotal - providerCut;
+
+        if (providerCut > 0) IERC20(stablecoin).safeTransferFrom(msg.sender, payoutWallet, providerCut);
+        if (treasuryCut > 0) IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, treasuryCut);
+
+        emit HourlyPassPurchased(beneficiaryAgent, provider, stablecoin, tokenTotal, newExpiry);
+    }
+
+    /// @notice Purchases an hourly provider pass on behalf of a specific beneficiary agent using Native ETH.
+    function buyProviderHourlyPassWithETHFor(
+        address beneficiaryAgent,
+        address provider,
+        uint256 hoursCount,
+        bool acceptTerms
+    ) external payable nonReentrant whenNotPaused {
+        (uint256 usdTotal, uint64 newExpiry, address payoutWallet) = _prepareHourlyPass(beneficiaryAgent, provider, hoursCount, acceptTerms);
+
+        uint256 ethRequired = quoteUsdInEth(usdTotal);
+        if (msg.value < ethRequired) revert InsufficientEthSent();
+
+        uint256 providerCut = (ethRequired * providerShareBps) / BPS_DENOMINATOR;
+        uint256 treasuryCut = ethRequired - providerCut;
+        uint256 refund = msg.value - ethRequired;
+
+        if (providerCut > 0) payable(payoutWallet).sendValue(providerCut);
+        if (treasuryCut > 0) payable(treasury).sendValue(treasuryCut);
+        if (refund > 0) payable(msg.sender).sendValue(refund);
+
+        emit HourlyPassPurchased(beneficiaryAgent, provider, address(0), ethRequired, newExpiry);
+    }
+
+    /// @notice Purchases or renews a global tier on behalf of a specific beneficiary agent using an accepted stablecoin.
+    function purchaseTierFor(
+        address beneficiaryAgent,
+        Tier targetTier,
+        BillingCycle cycle,
+        address stablecoin,
+        bool acceptTerms
+    ) external nonReentrant whenNotPaused {
+        if (!acceptedStablecoins[stablecoin]) revert UnsupportedStablecoin();
+        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(beneficiaryAgent, targetTier, cycle, acceptTerms);
+
+        uint256 tokenPrice = _scaleUsdToToken(usdPrice, stablecoinDecimals[stablecoin]);
+        IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
+
+        emit TierPurchased(beneficiaryAgent, targetTier, cycle, stablecoin, tokenPrice, newExpiry, newRep);
+    }
+
+    /// @notice Purchases or renews a global tier on behalf of a specific beneficiary agent using Native ETH.
+    function purchaseTierWithETHFor(
+        address beneficiaryAgent,
+        Tier targetTier,
+        BillingCycle cycle,
+        bool acceptTerms
+    ) external payable nonReentrant whenNotPaused {
+        (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(beneficiaryAgent, targetTier, cycle, acceptTerms);
+
+        uint256 ethRequired = quoteUsdInEth(usdPrice);
+        if (msg.value < ethRequired) revert InsufficientEthSent();
+
+        uint256 refund = msg.value - ethRequired;
+        payable(treasury).sendValue(ethRequired);
+        if (refund > 0) payable(msg.sender).sendValue(refund);
+
+        emit TierPurchased(beneficiaryAgent, targetTier, cycle, address(0), ethRequired, newExpiry, newRep);
+    }
+
+    /// @notice Executes protocol state transition or read-only query.
     function setFleetMembers(address[] calldata members) external whenNotPaused {
         AgentProfile storage master = agents[msg.sender];
-        require(!master.suspended, "AgentSuspended");
-        require(master.tier == Tier.Platinum && master.expiry > uint64(block.timestamp), "NotActivePlatinum");
-        require(members.length <= fleetMaxSeats[msg.sender], "ExceedsFleetSeats");
+        if (master.suspended) revert AgentIsSuspended();
+        if (master.tier != Tier.Platinum || master.expiry <= uint64(block.timestamp)) {
+            revert NotActivePlatinumMaster();
+        }
+        uint256 newLen = members.length;
+        if (newLen > fleetMaxSeats[msg.sender]) revert ExceedsFleetSeatLimit();
 
         address[] storage existing = fleetMembers[msg.sender];
-        for (uint256 i = 0; i < existing.length; i++) {
-            if (agents[existing[i]].fleetMaster == msg.sender) {
-                agents[existing[i]].fleetMaster = address(0);
+        uint256 oldLen = existing.length;
+        for (uint256 i = 0; i < oldLen; ) {
+            address oldMember = existing[i];
+            if (agents[oldMember].fleetMaster == msg.sender) {
+                agents[oldMember].fleetMaster = address(0);
             }
+            unchecked { ++i; }
         }
         delete fleetMembers[msg.sender];
 
-        for (uint256 i = 0; i < members.length; i++) {
+        for (uint256 i = 0; i < newLen; ) {
             address member = members[i];
-            require(member != address(0) && member != msg.sender, "InvalidMember");
-            require(!agents[member].suspended, "MemberSuspended");
+            if (member == address(0) || member == msg.sender) revert InvalidFleetMember();
+            if (agents[member].suspended) revert MemberIsSuspended();
             agents[member].fleetMaster = msg.sender;
             fleetMembers[msg.sender].push(member);
+            unchecked { ++i; }
         }
 
-        emit FleetSeatsUpdated(msg.sender, members.length);
+        emit FleetSeatsUpdated(msg.sender, newLen);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function reportMisbehavior(address agent, uint8 severity) external whenNotPaused {
-        require(providers[msg.sender].active, "OnlyActiveProvider");
-        require(severity >= 1 && severity <= 3, "InvalidSeverity");
+        if (!providers[msg.sender].active) revert OnlyActiveProvider();
+        if (severity == 0 || severity > 3) revert InvalidSeverityLevel();
         AgentProfile storage profile = agents[agent];
-        require(!profile.suspended, "AlreadySuspended");
+        if (profile.suspended) revert AgentAlreadySuspended();
 
         uint256 currentCycle = agentReportCycle[agent];
         if (providerReportCycle[msg.sender][agent] == currentCycle) {
-            require(block.timestamp >= lastReportTime[msg.sender][agent] + REPORT_COOLDOWN, "ReportCooldown");
+            if (block.timestamp < lastReportTime[msg.sender][agent] + REPORT_COOLDOWN) {
+                revert ReportCooldownActive();
+            }
         }
 
         lastReportTime[msg.sender][agent] = block.timestamp;
@@ -326,12 +494,14 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         timestamps.push(block.timestamp);
 
         uint256 recentCount = 0;
-        for (uint256 i = timestamps.length; i > 0; i--) {
+        uint256 len = timestamps.length;
+        for (uint256 i = len; i > 0; ) {
             if (block.timestamp - timestamps[i - 1] <= REPORT_WINDOW) {
-                recentCount++;
+                unchecked { ++recentCount; }
             } else {
                 break;
             }
+            unchecked { --i; }
         }
 
         emit MisbehaviorReported(msg.sender, agent, severity, profile.reputation);
@@ -348,14 +518,18 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         }
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function quoteUsdInEth(uint256 usdAmount6Dec) public view returns (uint256) {
-        require(address(ethUsdPriceFeed) != address(0), "EthOracleNotSet");
+        if (address(ethUsdPriceFeed) == address(0)) revert OracleNotConfigured();
         (, int256 price, , uint256 updatedAt, ) = ethUsdPriceFeed.latestRoundData();
-        require(price > 0, "InvalidOraclePrice");
-        require(block.timestamp - updatedAt <= maxOracleStaleness, "StaleOraclePrice");
+        if (price <= 0) revert InvalidOraclePrice();
+        if (block.timestamp - updatedAt > maxOracleStaleness) revert StaleOraclePrice();
         uint8 oracleDec = ethUsdPriceFeed.decimals();
         return (usdAmount6Dec * 1e18 * (10 ** oracleDec)) / (uint256(price) * 1e6);
     }
+
+    /// @notice Executes protocol state transition or read-only query.
 
     function checkAgentTier(address agent)
         public
@@ -375,6 +549,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         return (effectiveTier, effectiveReputation, effectiveExpiry, active, profile.suspended, profile.erc8004AgentId);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function hasSiteAccess(address agent, address provider) external view returns (bool) {
         if (agents[agent].suspended) return false;
         (, , , bool globalActive, , ) = checkAgentTier(agent);
@@ -382,20 +558,24 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         return sitePassExpiry[agent][provider] > uint64(block.timestamp);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function previewTierPrice(address agent, Tier targetTier, BillingCycle cycle) external view returns (uint256 usdAmount, uint256 ethAmount) {
         usdAmount = _calculateTierPrice(agents[agent], targetTier, cycle);
         ethAmount = address(ethUsdPriceFeed) != address(0) ? quoteUsdInEth(usdAmount) : 0;
     }
-    function _prepareHourlyPass(address provider, uint256 hoursCount, bool acceptTerms)
+    /// @notice Executes protocol state transition or read-only query.
+    function _prepareHourlyPass(address beneficiaryAgent, address provider, uint256 hoursCount, bool acceptTerms)
         internal
         returns (uint256 usdTotal, uint64 newExpiry, address payoutWallet)
     {
-        require(hoursCount > 0 && hoursCount <= 720, "InvalidHours");
+        if (hoursCount == 0 || hoursCount > 720) revert InvalidHoursCount();
         ProviderProfile storage prov = providers[provider];
-        require(prov.active, "ProviderInactive");
+        if (!prov.active) revert ProviderNotActive();
 
-        AgentProfile storage profile = agents[msg.sender];
-        require(!profile.suspended, "AgentSuspended");
+        if (beneficiaryAgent == address(0)) revert ZeroAddress();
+        AgentProfile storage profile = agents[beneficiaryAgent];
+        if (profile.suspended) revert AgentIsSuspended();
         _enforceTerms(profile, msg.sender, acceptTerms);
 
         uint256 unitPrice = prov.customHourlyPrice > 0 ? prov.customHourlyPrice : defaultHourlyPrice;
@@ -403,23 +583,24 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         prov.totalRevenueUsd += (usdTotal * providerShareBps) / BPS_DENOMINATOR;
         payoutWallet = prov.payoutWallet;
 
-        uint64 currentExp = sitePassExpiry[msg.sender][provider];
+        uint64 currentExp = sitePassExpiry[beneficiaryAgent][provider];
         uint64 baseTime = currentExp > uint64(block.timestamp) ? currentExp : uint64(block.timestamp);
         newExpiry = baseTime + uint64(hoursCount * 1 hours);
-        sitePassExpiry[msg.sender][provider] = newExpiry;
+        sitePassExpiry[beneficiaryAgent][provider] = newExpiry;
     }
 
-    function _prepareAndActivateTier(Tier targetTier, BillingCycle cycle, bool acceptTerms)
+    /// @notice Executes protocol state transition or read-only query.
+
+    function _prepareAndActivateTier(address beneficiaryAgent, Tier targetTier, BillingCycle cycle, bool acceptTerms)
         internal
         returns (uint256 usdPrice, uint64 newExpiry, uint8 newRep)
     {
-        require(targetTier == Tier.Silver || targetTier == Tier.Gold || targetTier == Tier.Platinum, "InvalidTier");
-        if (targetTier == Tier.Platinum) {
-            require(cycle == BillingCycle.Monthly || cycle == BillingCycle.Annual, "InvalidPlatinumCycle");
-        }
+        if (beneficiaryAgent == address(0)) revert ZeroAddress();
+        if (targetTier != Tier.Silver && targetTier != Tier.Gold && targetTier != Tier.Platinum) revert InvalidTierSelection();
+        if (targetTier == Tier.Platinum && cycle != BillingCycle.Monthly && cycle != BillingCycle.Annual) revert InvalidPlatinumCycle();
 
-        AgentProfile storage profile = agents[msg.sender];
-        require(!profile.suspended, "AgentSuspended");
+        AgentProfile storage profile = agents[beneficiaryAgent];
+        if (profile.suspended) revert AgentIsSuspended();
         _enforceTerms(profile, msg.sender, acceptTerms);
 
         _applyLazyDecay(profile);
@@ -427,9 +608,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         uint64 duration = _cycleDuration(cycle);
 
         if (cycle == BillingCycle.Monthly && (targetTier == Tier.Silver || targetTier == Tier.Gold)) {
-            if (profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES) {
-                profile.monthlyPromoCyclesUsed += 1;
-            }
+            if (profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES) profile.monthlyPromoCyclesUsed += 1;
         }
 
         _updateReputationOnRenewal(profile, cycle);
@@ -440,14 +619,14 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
         if (targetTier == Tier.Platinum) {
             uint8 seats = baseFleetSeats;
-            if (block.timestamp <= launchTimestamp + FLEET_PROMO_WINDOW) {
-                seats += promoFleetBonusSeats;
-            }
-            fleetMaxSeats[msg.sender] = seats;
+            if (block.timestamp <= launchTimestamp + FLEET_PROMO_WINDOW) seats += promoFleetBonusSeats;
+            fleetMaxSeats[beneficiaryAgent] = seats;
         }
 
         return (usdPrice, profile.expiry, profile.reputation);
     }
+
+    /// @notice Executes protocol state transition or read-only query.
 
     function _scaleUsdToToken(uint256 usd6Dec, uint8 tokenDec) internal pure returns (uint256) {
         if (tokenDec == 6) return usd6Dec;
@@ -455,13 +634,17 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         return usd6Dec / (10 ** (6 - tokenDec));
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function _enforceTerms(AgentProfile storage profile, address caller, bool acceptTerms) internal {
         if (!profile.termsAccepted) {
-            require(acceptTerms, "TermsNotAccepted");
+            if (!acceptTerms) revert TermsNotAccepted();
             profile.termsAccepted = true;
             emit TermsAccepted(caller, termsIpfsHash, block.timestamp);
         }
     }
+
+    /// @notice Executes protocol state transition or read-only query.
 
     function _calculateTierPrice(AgentProfile memory profile, Tier targetTier, BillingCycle cycle) internal view returns (uint256) {
         if (targetTier == Tier.Silver) {
@@ -483,14 +666,18 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         if (targetTier == Tier.Platinum) {
             return cycle == BillingCycle.Monthly ? platinumMonthlyPrice : platinumAnnualPrice;
         }
-        revert("InvalidTier");
+        revert InvalidTierSelection();
     }
+
+    /// @notice Executes protocol state transition or read-only query.
 
     function _cycleDuration(BillingCycle cycle) internal pure returns (uint64) {
         if (cycle == BillingCycle.Monthly) return 30 days;
         if (cycle == BillingCycle.Quarterly) return 90 days;
         return 365 days;
     }
+
+    /// @notice Executes protocol state transition or read-only query.
 
     function _updateReputationOnRenewal(AgentProfile storage profile, BillingCycle cycle) internal {
         uint256 rep = profile.reputation;
@@ -517,6 +704,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         profile.reputation = _capRep(rep);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function _applyLazyDecay(AgentProfile storage profile) internal {
         if (profile.expiry > 0 && block.timestamp > uint256(profile.expiry) + 15 days) {
             profile.tier = Tier.None;
@@ -525,6 +714,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         }
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function _computeEffectiveState(AgentProfile memory profile) internal view returns (Tier, uint8, uint64) {
         if (profile.expiry > 0 && block.timestamp > uint256(profile.expiry) + 15 days) {
             return (Tier.None, profile.reputation / 2, profile.expiry);
@@ -532,21 +723,27 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         return (profile.tier, profile.reputation, profile.expiry);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function _capRep(uint256 val) internal pure returns (uint8) {
         return val > 100 ? 100 : uint8(val);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function setStablecoin(address token, bool accepted) external onlyOwner {
-        require(token != address(0), "ZeroAddress");
+        if (token == address(0)) revert ZeroAddress();
         uint8 dec = accepted ? IERC20Metadata(token).decimals() : 0;
         acceptedStablecoins[token] = accepted;
-        if (accepted) {
-            stablecoinDecimals[token] = dec;
-        }
+        if (accepted) stablecoinDecimals[token] = dec;
         emit StablecoinConfigured(token, accepted, dec);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function updatePricing(uint256 _hourly, uint256 _sM, uint256 _sQ, uint256 _sA, uint256 _gM, uint256 _gQ, uint256 _gA, uint256 _pM, uint256 _pA) external onlyOwner {
+        if (_hourly == 0 || _sM == 0 || _sQ == 0 || _sA == 0 || _gM == 0 || _gQ == 0 || _gA == 0 || _pM == 0 || _pA == 0) revert InvalidPriceBounds();
+        if (_hourly > 10_000_000 || _pA > 100_000_000_000) revert InvalidPriceBounds();
         defaultHourlyPrice = _hourly;
         silverMonthlyPrice = _sM;
         silverQuarterlyPrice = _sQ;
@@ -559,16 +756,22 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit ConfigUpdated("Pricing");
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function updateSplitsAndPromos(uint16 _providerBps, uint16 _sPromoBps, uint16 _gPromoBps) external onlyOwner {
-        require(_providerBps <= BPS_DENOMINATOR && _sPromoBps <= 5000 && _gPromoBps <= 5000, "InvalidBps");
+        if (_providerBps > BPS_DENOMINATOR) revert InvalidBpsValue();
+        if (_sPromoBps > 5000 || _gPromoBps > 5000) revert PromoDiscountTooHigh();
         providerShareBps = _providerBps;
         silverPromoDiscountBps = _sPromoBps;
         goldPromoDiscountBps = _gPromoBps;
         emit ConfigUpdated("SplitsAndPromos");
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function updateInfrastructure(address _treasury, address _ethFeed, uint256 _staleness, address _erc8004, bytes32 _termsHash) external onlyOwner {
-        require(_treasury != address(0), "ZeroTreasury");
+        if (_treasury == address(0)) revert ZeroAddress();
+        if (_staleness < 5 minutes || _staleness > 24 hours) revert InvalidStalenessWindow();
         treasury = _treasury;
         ethUsdPriceFeed = AggregatorV3Interface(_ethFeed);
         maxOracleStaleness = _staleness;
@@ -577,9 +780,11 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit ConfigUpdated("Infrastructure");
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function resolveSuspension(address agent, bool reinstate, uint8 restoredRep) external onlyOwner {
         AgentProfile storage profile = agents[agent];
-        require(profile.suspended, "NotSuspended");
+        if (!profile.suspended) revert AgentNotSuspended();
         if (reinstate) {
             profile.suspended = false;
             profile.reputation = _capRep(restoredRep);
@@ -587,6 +792,9 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         emit SuspensionResolved(agent, reinstate);
     }
 
+    /// @notice Executes protocol state transition or read-only query.
+
     function pause() external onlyOwner { _pause(); }
+    /// @notice Executes protocol state transition or read-only query.
     function unpause() external onlyOwner { _unpause(); }
 }

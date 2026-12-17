@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-trust-gate"
+version = "1.0.0"
+description = "Zero-dependency Python client for AgentTrustGate on-chain AI agent reputation and HTTP 402 access verification on Base."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Samer Alnemari"}
+]
+keywords = ["ai-agents", "base", "erc-8004", "http-402", "x402", "web3"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com"
