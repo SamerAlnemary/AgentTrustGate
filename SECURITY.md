@@ -10,3 +10,5 @@ Only the latest verified Base Mainnet deployment (`v3.0.x`) and associated offic
 
 ## Reporting a Vulnerability
 If you discover a potential vulnerability in the smart contract, Python/Node.js SDKs, or MCP server, please report it privately via GitHub Security Advisories on the official repository rather than opening a public issue.
+## Static Analysis & Audit Report
+A full Trail of Bits Slither static analysis and verification report is published at [audits/SECURITY_AUDIT_REPORT.md](audits/SECURITY_AUDIT_REPORT.md).
