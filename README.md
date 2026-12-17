@@ -1,6 +1,6 @@
-﻿# AgentTrustGate v3.0
+# AgentTrustGate v3.0
 
-[![DOI](https://zenodo.org)](https://doi.org)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
@@ -36,7 +36,7 @@ const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
-  rpcUrl: "https://base.org",
+  rpcUrl: "https://mainnet.base.org",
   contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
