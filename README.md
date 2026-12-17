@@ -67,3 +67,19 @@ MIT
 ```bash
 npx agent-trust-gate-mcp
 ```
+## Protocol Architecture & Visual Diagrams
+
+### 1. System Overview & HTTP 402 Security Gate
+![AgentTrustGate v3.0 Architecture](assets/architecture-overview.jpeg)
+
+### 2. Zero-Database HTTP 402 Request Lifecycle
+![HTTP 402 Request Flow](assets/http402-request-flow.jpeg)
+
+### 3. Sovereign Multi-Asset Settlement & Chainlink Oracle
+![Multi-Asset Settlement](assets/multi-asset-settlement.jpeg)
+
+### 4. Dynamic Know-Your-Agent (KYA) Reputation Engine
+![KYA Reputation Engine](assets/kya-reputation-engine.jpeg)
+
+### 5. Developer & AI Agent Integration Ecosystem (NPM, PyPI & MCP)
+![Developer Ecosystem](assets/developer-ecosystem.jpeg)
