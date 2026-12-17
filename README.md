@@ -1,6 +1,6 @@
 # AgentTrustGate
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![NPM SDK](https://shields.io)](https://npmjs.com) [![MCP Server](https://shields.io)](https://npmjs.com) [![PyPI](https://shields.io)](https://pypi.org)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![NPM SDK](=NPM%20SDK)]() [![MCP Server](=MCP%20Server)]() [![PyPI](=PyPI)](https://pypi.org/project/agent-trust-gate/)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and HTTP 402 Access-Pass Protocol on Base.**
 
