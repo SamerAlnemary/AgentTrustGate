@@ -11,7 +11,7 @@
     "BASE_RPC_URL": {
       "description": "Base Mainnet JSON-RPC endpoint URL",
       "required": false,
-      "default": "https://base.org"
+      "default": "https://mainnet.base.org"
     },
     "AGENT_TRUST_GATE_ADDRESS": {
       "description": "AgentTrustGate smart contract address on Base Mainnet",
