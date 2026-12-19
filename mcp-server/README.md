@@ -1,6 +1,6 @@
 ﻿# AgentTrustGate MCP Server (`agent-trust-gate-mcp`)
 
-[![M8ven Verified](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate?variant=verified)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme)
 
 Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (Claude, ChatGPT, Cursor, LangChain) to verify on-chain trust scores, tier status, pricing, and HTTP 402 site access on **Base Mainnet** (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`).
 
@@ -28,5 +28,6 @@ Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (
 
 ## Privacy & Security
 This server is strictly read-only (`readOnlyHint: true`, `destructiveHint: false`) and collects zero user data. See [PRIVACY.md](../PRIVACY.md) and [SECURITY.md](../SECURITY.md).
+
 
 
