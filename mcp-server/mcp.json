@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "agent-trust-gate-mcp",
   "version": "1.0.1",
   "description": "Model Context Protocol (MCP) server enabling AI agents to query on-chain reputation, tier status, pricing, and site access on Base Mainnet.",

@@ -1,4 +1,4 @@
-﻿startCommand:
+startCommand:
   type: stdio
   configSchema:
     type: object
