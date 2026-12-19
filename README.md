@@ -18,9 +18,9 @@
 - **Network:** Base Mainnet (Chain ID: `8453`)
 - **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Exact-Match Verified on BaseScan)
 - **Accepted Settlement Assets:**
-  - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing: `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`)
-  - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-  - **DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
+  - **💎 Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing: `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`)
+  - **💵 USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+  - **🪙 DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
 
 ## ⚡ Quick Integration for Providers & AI Agents
 
@@ -121,7 +121,7 @@ The production source code, container runtime, and package manifests for **agent
 | **Cloud Container** | [mcp-server/Dockerfile](mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
 | **Server Guide** | [mcp-server/README.md](mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |
 
-### Complete Agent Lifecycle Tools (8 Tools — 100% Non-Custodial)
+### 🛠️ Complete Agent Lifecycle Tools (8 Tools — 100% Non-Custodial)
 
 | Tool Name | Mode | On-Chain Capability |
 | :--- | :--- | :--- |
@@ -156,6 +156,8 @@ The production source code, container runtime, and package manifests for **agent
 
 <br/>
 
-[![SSRN Author Portfolio](https://shields.io/badge/SSRN%20Author%20Portfolio-Samer%20Sultan%20Dubaiaan%20Alnemari-0B0F19?style=for-the-badge)](https://ssrn.com/author=9323852)
+[![SSRN Author Portfolio](https://shields.io/badge/SSRN-Author_Portfolio-0B0F19?style=for-the-badge)](https://ssrn.com/author=9323852)
+
+**Samer Sultan Dubaiaan Alnemari**
 
 </div>
