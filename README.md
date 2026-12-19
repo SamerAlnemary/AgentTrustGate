@@ -1,6 +1,6 @@
 ﻿# AgentTrustGate v3.0
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Verified](https://m8ven.ai)](https://m8ven.ai)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Verified](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate?variant=verified)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
@@ -107,5 +107,6 @@ npx agent-trust-gate-mcp
 - **Terms of Service:** [TERMS.md](TERMS.md)
 - **Privacy Policy:** [PRIVACY.md](PRIVACY.md)
 - **License:** Hybrid [BSL-1.1 / MIT License](LICENSE)
+
 
 
