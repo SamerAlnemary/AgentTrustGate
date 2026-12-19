@@ -6,14 +6,14 @@
 
 `AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
 
-## Core Architecture
+## 🛡️ Core Architecture
 
 - **100% Non-Custodial & Non-Refundable Settlement:** All payments settle atomically within the transaction (`70%` to Provider payout wallet / `30%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
 - **Sovereign Multi-Asset Support:** Settle natively in **ETH** (via Chainlink ETH/USD Price Feed), **USDC**, or decentralized **DAI**, including sponsored payments (`purchaseTierFor` / `buyProviderHourlyPassFor`) for enterprise treasuries and `x402` facilitators.
 - **Optional ERC-8004 Identity Linking:** Agents can optionally bind their existing `ERC-8004` on-chain ID for an immediate `+10` reputation boost without blocking unlinked agents.
 - **Dynamic Reputation Engine (`0..100`):** Rewards early/on-time renewals and multi-month commitments while penalizing late renewals and revoking privileges after 3 distinct provider misbehavior reports within 7 days.
 
-## Official Base Mainnet Deployment (Verified)
+## 🌐 Official Base Mainnet Deployment (Verified)
 
 - **Network:** Base Mainnet (Chain ID: `8453`)
 - **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Exact-Match Verified on BaseScan)
@@ -22,7 +22,7 @@
   - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
   - **DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
 
-## Quick Integration for Providers & AI Agents
+## ⚡ Quick Integration for Providers & AI Agents
 
 ### 1. Node.js / Express SDK
 
@@ -68,7 +68,7 @@ if not gate.has_site_access(agent_wallet_address):
 npx agent-trust-gate-mcp
 ```
 
-## Protocol Architecture & Visual Diagrams
+## 🏗️ Protocol Architecture & Visual Diagrams
 
 ### 1. System Overview & HTTP 402 Security Gate
 
@@ -100,7 +100,7 @@ npx agent-trust-gate-mcp
 
 > **Plug-and-Play Integration:** Production-ready packages across **NPM** (`agent-trust-gate-sdk`), **PyPI** (`agent-trust-gate`), and a native **Model Context Protocol** server (`agent-trust-gate-mcp`) enabling autonomous AI agent self-verification.
 
-## Documentation, Security & Licensing
+## 📜 Documentation, Security & Licensing
 
 | Document | File / Reference | Verification & Scope |
 | :--- | :--- | :--- |
@@ -110,7 +110,7 @@ npx agent-trust-gate-mcp
 | **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
 | **Software License** | [LICENSE](LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
 
-## Model Context Protocol (MCP) Server Implementation
+## ⚙️ Model Context Protocol (MCP) Server Implementation
 
 The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.1.0)** are maintained directly inside [mcp-server/](mcp-server/):
 
@@ -136,7 +136,7 @@ The production source code, container runtime, and package manifests for **agent
 
 ---
 
-## Research & Theoretical Foundations
+## 🔬 Research & Theoretical Foundations
 
 | Domain | Publication Title | Archive & Identifier |
 | :--- | :--- | :--- |
