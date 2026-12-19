@@ -6,21 +6,17 @@
 
 `AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
 
-## 🛡️ Core Architecture
-
-- **100% Non-Custodial & Non-Refundable Settlement:** All payments settle atomically within the transaction (`70%` to Provider payout wallet / `30%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
-- **Sovereign Multi-Asset Support:** Settle natively in **ETH** (via Chainlink ETH/USD Price Feed), **USDC**, or decentralized **DAI**, including sponsored payments (`purchaseTierFor` / `buyProviderHourlyPassFor`) for enterprise treasuries and `x402` facilitators.
-- **Optional ERC-8004 Identity Linking:** Agents can optionally bind their existing `ERC-8004` on-chain ID for an immediate `+10` reputation boost without blocking unlinked agents.
-- **Dynamic Reputation Engine (`0..100`):** Rewards early/on-time renewals and multi-month commitments while penalizing late renewals and revoking privileges after 3 distinct provider misbehavior reports within 7 days.
-
 ## 🌐 Official Base Mainnet Deployment (Verified)
 
-- **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Exact-Match Verified on BaseScan)
-- **Accepted Settlement Assets:**
-  - **💎 Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing: `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70`)
-  - **💵 USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-  - **🪙 DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
+| Parameter / Asset | Identifier / Contract Address | Verification & Role |
+| :--- | :--- | :--- |
+| **Target Network** | Base Mainnet (Chain ID: `8453`) | Production L2 Settlement Layer |
+| **Core Protocol Contract** | `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` | Exact-Match Verified Source & ABI |
+| **💎 Native ETH** | `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70` | Dynamic Chainlink ETH/USD Oracle Feed |
+| **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
+| **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
+
+[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#readContract) ![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)
 
 ## ⚡ Quick Integration for Providers & AI Agents
 
