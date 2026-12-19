@@ -5,7 +5,7 @@
     properties:
       baseRpcUrl:
         type: string
-        default: "https://base.org"
+        default: "https://mainnet.base.org"
         description: "Base Mainnet JSON-RPC endpoint URL"
       agentTrustGateAddress:
         type: string
@@ -17,7 +17,8 @@
       command: 'npx',
       args: ['-y', 'agent-trust-gate-mcp'],
       env: {
-        BASE_RPC_URL: config.baseRpcUrl || 'https://base.org',
+        BASE_RPC_URL: config.baseRpcUrl || 'https://mainnet.base.org',
         AGENT_TRUST_GATE_ADDRESS: config.agentTrustGateAddress || '0x3db1C9EAC03636C3738864e9Ee5275FB8035b148'
       }
     })
+
