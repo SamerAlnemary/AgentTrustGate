@@ -112,3 +112,28 @@ npx agent-trust-gate-mcp
 
 
 
+
+
+## Model Context Protocol (MCP) Server Implementation
+
+The complete source code and containerized runtime for the **`agent-trust-gate-mcp`** server are included directly in this repository under the [`mcp-server/`](mcp-server/) directory:
+
+- **Server Source Code:** [`mcp-server/index.js`](mcp-server/index.js) (JSON-RPC 2.0 `stdio` implementation using `ethers` v6)
+- **Server Manifest & Package:** [`mcp-server/mcp.json`](mcp-server/mcp.json) & [`mcp-server/package.json`](mcp-server/package.json)
+- **Production Container:** [`mcp-server/Dockerfile`](mcp-server/Dockerfile)
+- **Detailed MCP Documentation:** [`mcp-server/README.md`](mcp-server/README.md)
+
+### Exposed MCP Tools (`readOnlyHint: true`)
+1. **`check_agent_trust_status(agentAddress)`** — Queries an AI agent's active subscription tier (`None`, `Silver`, `Gold`, `Platinum`), dynamic reputation score (`0-100`), expiry timestamp, suspension status, and bound `ERC-8004` Agent ID on Base Mainnet.
+2. **`verify_provider_access(agentAddress, providerAddress)`** — Checks whether an AI agent is authorized to access a specific service provider's API or HTTP 402 resource on-chain.
+3. **`quote_tier_price(agentAddress, tier, cycle)`** — Calculates exact USD (6 decimals) and Chainlink-quoted ETH prices for any subscription tier (`1-3`) and billing cycle (`0-2`).
+
+### Running from Source or `npx`
+```bash
+# Run directly from repository source
+node mcp-server/index.js
+
+# Or run via published npm package
+npx -y agent-trust-gate-mcp
+```
+
