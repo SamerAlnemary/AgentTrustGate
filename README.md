@@ -141,12 +141,21 @@ npx -y agent-trust-gate-mcp
 
 ## Research & Theoretical Foundations
 
-- **Protocol Whitepaper:** *AgentTrustGate v3.0: Non-Custodial AI Agent Identity & HTTP 402 Settlement* — [Zenodo DOI: 10.5281/zenodo.25311343](https://doi.org/10.5281/zenodo.25311343)
-- **Distributed Systems & Web3 Security:** *Autonomous Multi-chain Swarm Orchestration Engine: Cryptographic Bytecode Evasion, Low-latency State Manipulation & Distributed Mitigation Frameworks* — [SSRN Abstract ID: 7693207](https://ssrn.com/sol3/papers.cfm?abstract_id=7693207)
+| Domain | Publication Title | Archive & Identifier |
+| :--- | :--- | :--- |
+| **Protocol Architecture & AI Economy** | *AgentTrustGate v3.0: Non-Custodial AI Agent Identity & HTTP 402 Settlement* | [![Zenodo DOI](https://shields.io/badge/Zenodo-10.5281%2Fzenodo.25311343-1682d4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25311343) |
+| **Distributed Systems & Web3 Security** | *Autonomous Multi-chain Swarm Orchestration Engine: Cryptographic Bytecode Evasion, Low-latency State Manipulation & Distributed Mitigation Frameworks* | [![SSRN Pre-print](https://shields.io/badge/SSRN-Abstract%207693207-0052FF)](https://ssrn.com/sol3/papers.cfm?abstract_id=7693207) |
 
 ---
 
-<p align="center">
-  Independently architected and solo-engineered in Saudi Arabia 🇸🇦 using AI-augmented workflows for the global autonomous AI economy.<br/>
-  Explore additional scholarly publications in Mathematics and Distributed Systems on the <a href="https://ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=9323852">SSRN Author Page of Samer Sultan Dubaiaan Alnemari</a>.
-</p>
+<div align="center">
+
+<img src="assets/brand-logo.jpeg" alt="AgentTrustGate Logo" width="56" />
+
+### **AgentTrustGate Protocol**
+
+Independently architected and solo-engineered in **Saudi Arabia** <img src="https://flagcdn.com/w20/sa.png" alt="Saudi Arabia Flag" width="18" align="absmiddle" /> using AI-augmented workflows for the global autonomous AI economy.
+
+[![SSRN Author Portfolio](https://shields.io/badge/SSRN%20Author%20Portfolio-Samer%20Sultan%20Dubaiaan%20Alnemari-0B0F19?style=for-the-badge)](https://ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=9323852)
+
+</div>
