@@ -16,7 +16,7 @@
 | **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
 | **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
 
-[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#readContract) ![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)
+[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
 
 ## ⚡ Quick Integration for Providers & AI Agents
 
