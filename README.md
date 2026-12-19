@@ -151,7 +151,7 @@ The production source code, container runtime, and package manifests for **agent
 
 ### **AgentTrustGate Protocol**
 
-**Architected & Solo-Engineered in Saudi Arabia** <img src="https://flagcdn.com/w20/sa.png/w24/sa.png" alt="Saudi Arabia" width="20" align="absmiddle" />  
+**Architected & Solo-Engineered in Saudi Arabia** <img src="assets/sa-flag.png" alt="Saudi Arabia" width="22" align="absmiddle" />  
 *AI-Augmented Autonomous Infrastructure for the Global Agentic Economy*
 
 <br/>
