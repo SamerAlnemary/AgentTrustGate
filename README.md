@@ -108,3 +108,4 @@ npx agent-trust-gate-mcp
 - **Privacy Policy:** [PRIVACY.md](PRIVACY.md)
 - **License:** Hybrid [BSL-1.1 / MIT License](LICENSE)
 
+

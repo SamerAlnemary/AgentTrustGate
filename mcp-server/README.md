@@ -28,3 +28,4 @@ Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (
 
 ## Privacy & Security
 This server is strictly read-only (`readOnlyHint: true`, `destructiveHint: false`) and collects zero user data. See [PRIVACY.md](../PRIVACY.md) and [SECURITY.md](../SECURITY.md).
+
