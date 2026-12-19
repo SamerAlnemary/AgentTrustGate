@@ -1,58 +1,30 @@
-# AgentTrustGate
+﻿# AgentTrustGate MCP Server (`agent-trust-gate-mcp`)
 
-**Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and HTTP 402 Access-Pass Protocol on Base.**
+[![M8ven Verified](https://m8ven.ai)](https://m8ven.ai)
 
-`AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant USDC settlement.
+Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (Claude, ChatGPT, Cursor, LangChain) to verify on-chain trust scores, tier status, pricing, and HTTP 402 site access on **Base Mainnet** (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`).
 
-## Core Architecture
+## Quick Configuration (`claude_desktop_config.json` / MCP Clients)
 
-- **100% Non-Custodial & Non-Refundable Settlement:** All USDC payments settle atomically within the transaction (`70%` to Provider payout wallet / `30%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
-- **Optional ERC-8004 Identity Linking:** Agents can optionally bind their existing `ERC-8004` on-chain ID for an immediate `+10` reputation boost without blocking unlinked agents.
-- **Dynamic Reputation Engine (`0..100`):** Rewards early/on-time renewals and multi-month commitments while penalizing late renewals and revoking privileges after 3 distinct provider misbehavior reports within 7 days.
-
-## Quick Integration for Providers
-
-### Node.js / Express
-
-```bash
-npm install agent-trust-gate-sdk
-```
-```javascript
-const express = require("express");
-const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
-
-const app = express();
-const gate = new AgentTrustGateSDK({
-  rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
-  providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
-});
-
-app.use("/api/data", gate.expressMiddleware());
+```json
+{
+  "mcpServers": {
+    "agent-trust-gate": {
+      "command": "npx",
+      "args": ["-y", "agent-trust-gate-mcp"],
+      "env": {
+        "BASE_RPC_URL": "https://base.org",
+        "AGENT_TRUST_GATE_ADDRESS": "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148"
+      }
+    }
+  }
+}
 ```
 
-### Python (Zero-Dependency)
-```python
-from agent_trust_gate import AgentTrustGateClient
+## Available Read-Only Tools
+1. **`check_agent_trust_status`**: Query an AI agent's active tier (`Silver`, `Gold`, `Platinum`), dynamic reputation score (`0-100`), expiry timestamp, suspension status, and bound `ERC-8004` Agent ID.
+2. **`verify_provider_access`**: Verify if an AI agent holds valid access rights to a specific provider wallet on Base.
+3. **`quote_tier_price`**: Fetch real-time USD and Chainlink-quoted ETH prices for any subscription tier and billing cycle.
 
-gate = AgentTrustGateClient(
-    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
-    provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
-)
-
-if not gate.has_site_access(agent_wallet_address):
-    pass # Return HTTP 402 Payment Required
-```
-
-## License
-
-MIT
-
-## Official Base Mainnet Deployment (Verified)
-
-- **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Verified on BaseScan)
-- **Accepted Settlement Assets:**
-  - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing)
-  - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-  - **DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
+## Privacy & Security
+This server is strictly read-only (`readOnlyHint: true`, `destructiveHint: false`) and collects zero user data. See [PRIVACY.md](../PRIVACY.md) and [SECURITY.md](../SECURITY.md).

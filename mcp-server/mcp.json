@@ -1,0 +1,22 @@
+﻿{
+  "name": "agent-trust-gate-mcp",
+  "version": "1.0.1",
+  "description": "Model Context Protocol (MCP) server enabling AI agents to query on-chain reputation, tier status, pricing, and site access on Base Mainnet.",
+  "repository": "https://github.com",
+  "license": "MIT",
+  "runtime": "node",
+  "command": "npx",
+  "args": ["-y", "agent-trust-gate-mcp"],
+  "env": {
+    "BASE_RPC_URL": {
+      "description": "Base Mainnet JSON-RPC endpoint URL",
+      "required": false,
+      "default": "https://base.org"
+    },
+    "AGENT_TRUST_GATE_ADDRESS": {
+      "description": "AgentTrustGate smart contract address on Base Mainnet",
+      "required": false,
+      "default": "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148"
+    }
+  }
+}

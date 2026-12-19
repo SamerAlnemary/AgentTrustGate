@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 const readline = require("readline");
 const { ethers } = require("ethers");
 
-const RPC_URL = process.env.BASE_RPC_URL || "https://mainnet.base.org";
+const RPC_URL = process.env.BASE_RPC_URL || "https://base.org";
 const CONTRACT_ADDRESS = process.env.AGENT_TRUST_GATE_ADDRESS || "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148";
 
 const ABI = [
@@ -14,6 +14,13 @@ const ABI = [
 const provider = new ethers.JsonRpcProvider(RPC_URL);
 const gate = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
 
+const DEFAULT_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true
+};
+
 const TOOLS = [
   {
     name: "check_agent_trust_status",
@@ -24,7 +31,8 @@ const TOOLS = [
         agentAddress: { type: "string", description: "The 0x wallet address of the AI agent" }
       },
       required: ["agentAddress"]
-    }
+    },
+    annotations: DEFAULT_ANNOTATIONS
   },
   {
     name: "verify_provider_access",
@@ -36,7 +44,8 @@ const TOOLS = [
         providerAddress: { type: "string", description: "The 0x wallet address of the service provider" }
       },
       required: ["agentAddress", "providerAddress"]
-    }
+    },
+    annotations: DEFAULT_ANNOTATIONS
   },
   {
     name: "quote_tier_price",
@@ -49,7 +58,8 @@ const TOOLS = [
         cycle: { type: "number", description: "0 = Monthly, 1 = Quarterly, 2 = Annual" }
       },
       required: ["agentAddress", "tier", "cycle"]
-    }
+    },
+    annotations: DEFAULT_ANNOTATIONS
   }
 ];
 
@@ -73,7 +83,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "agent-trust-gate-mcp", version: "1.0.0" }
+          serverInfo: { name: "agent-trust-gate-mcp", version: "1.0.1" }
         }
       });
     } else if (method === "tools/list") {
