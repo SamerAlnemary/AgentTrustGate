@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "agent-trust-gate-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Model Context Protocol (MCP) server enabling AI agents to query AgentTrustGate reputation, pricing, and site access on Base Mainnet.",
   "main": "index.js",
   "bin": {
@@ -11,3 +11,4 @@
   },
   "license": "MIT"
 }
+
