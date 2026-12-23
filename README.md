@@ -49,10 +49,6 @@ pip install "agent-trust-gate[all]"
 ```
 
 ### AI Agent Framework Integrations (LangChain, CrewAI, AutoGen, OpenAI)
-
-![Multi-Framework Integration Architecture](assets/framework-integrations.jpeg)
-
-> **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
 ```python
 from agent_trust_gate import (
     get_langchain_tools,
@@ -117,6 +113,12 @@ npx agent-trust-gate-mcp
 
 > **Plug-and-Play Integration:** Production-ready packages across **NPM** (`agent-trust-gate-sdk`), **PyPI** (`agent-trust-gate`), and a native **Model Context Protocol** server (`agent-trust-gate-mcp`) enabling autonomous AI agent self-verification.
 
+### 6. Multi-Framework AI Agent Orchestration (LangChain, CrewAI, AutoGen & OpenAI)
+
+![Multi-Framework Integration Architecture](assets/framework-integrations.jpeg)
+
+> **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
+
 ## 📜 Documentation, Security & Licensing
 
 | Document | File / Reference | Verification & Scope |
@@ -129,7 +131,7 @@ npx agent-trust-gate-mcp
 
 ## ⚙️ Model Context Protocol (MCP) Server Implementation
 
-The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.1.0)** are maintained directly inside [mcp-server/](mcp-server/):
+The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.2.0)** are maintained directly inside [mcp-server/](mcp-server/):
 
 | Component | Repository Path | Specification |
 | :--- | :--- | :--- |

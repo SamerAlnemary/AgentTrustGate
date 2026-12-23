@@ -1,7 +1,10 @@
 {
   "name": "AgentTrustGate",
   "version": "3.0.0",
-  "author": "Samer Alnemari",
+  "author": "Samer Sultan Dubaiaan Alnemari",
+  "repository": "https://github.com/SamerAlnemary/AgentTrustGate",
+  "documentation": "https://sameralnemary.github.io/AgentTrustGate/",
+  "doi": "10.5281/zenodo.25311344",
   "network": {
     "name": "Base Mainnet",
     "chainId": 8453,
@@ -25,9 +28,16 @@
     }
   },
   "integrations": {
-    "npmSdk": "agent-trust-gate-sdk",
-    "pythonSdk": "agent-trust-gate",
-    "mcpServer": "agent-trust-gate-mcp",
+    "npmSdk": "agent-trust-gate-sdk@1.1.1",
+    "pythonSdk": "agent-trust-gate@1.1.0",
+    "mcpServer": "agent-trust-gate-mcp@1.2.0",
+    "agentFrameworks": [
+      "LangChain",
+      "CrewAI",
+      "AutoGen",
+      "OpenAI Agents SDK",
+      "Model Context Protocol (MCP)"
+    ],
     "sponsoredPaymentFunctions": [
       "buyProviderHourlyPassFor(address,address,uint256,address,bool)",
       "buyProviderHourlyPassWithETHFor(address,address,uint256,bool)",
