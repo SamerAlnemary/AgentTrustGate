@@ -4,17 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-trust-gate"
-version = "1.0.1"
-description = "Zero-dependency Python client for AgentTrustGate on-chain AI agent reputation and HTTP 402 access verification on Base."
+version = "1.1.0"
+description = "Zero-dependency Python client and LangChain, CrewAI, AutoGen, OpenAI integrations for AgentTrustGate on Base."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 authors = [
   {name = "Samer Sultan Dubaiaan Alnemari"}
 ]
-keywords = ["ai-agents", "base", "erc-8004", "http-402", "x402", "web3", "onchain-reputation"]
+keywords = ["ai-agents", "base", "erc-8004", "http-402", "x402", "langchain", "crewai", "autogen", "onchain-reputation"]
 dependencies = []
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.2.0"]
+crewai = ["crewai>=0.50.0"]
+all = ["langchain-core>=0.2.0", "crewai>=0.50.0"]
 
 [project.urls]
 Homepage = "https://github.com/SamerAlnemary/AgentTrustGate"
 Repository = "https://github.com/SamerAlnemary/AgentTrustGate"
+Documentation = "https://sameralnemary.github.io/AgentTrustGate/"

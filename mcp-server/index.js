@@ -28,19 +28,19 @@ const TX_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentH
 
 const TOOLS = [
   {
-    name: "check_agent_trust_status",
+    name: "get_agent_trust_status",
     description: "Check an AI agent's on-chain subscription tier, dynamic reputation score (0-100), expiry timestamp, suspension status, and bound ERC-8004 ID on Base.",
     inputSchema: { type: "object", properties: { agentAddress: { type: "string", description: "The 0x wallet address of the AI agent" } }, required: ["agentAddress"] },
     annotations: READ_ANNOTATIONS
   },
   {
-    name: "verify_provider_access",
+    name: "get_provider_access",
     description: "Verify if an AI agent is currently authorized to access a specific website or API provider on Base Mainnet.",
     inputSchema: { type: "object", properties: { agentAddress: { type: "string", description: "The 0x wallet address of the AI agent" }, providerAddress: { type: "string", description: "The 0x wallet address of the service provider" } }, required: ["agentAddress", "providerAddress"] },
     annotations: READ_ANNOTATIONS
   },
   {
-    name: "quote_tier_price",
+    name: "get_tier_price",
     description: "Quote exact USD (6 decimals) and Chainlink-converted ETH prices for Silver (1), Gold (2), or Platinum (3) tiers across Monthly (0), Quarterly (1), or Annual (2) cycles.",
     inputSchema: { type: "object", properties: { agentAddress: { type: "string", description: "The 0x wallet address of the AI agent" }, tier: { type: "number", description: "1 = Silver, 2 = Gold, 3 = Platinum" }, cycle: { type: "number", description: "0 = Monthly, 1 = Quarterly, 2 = Annual" } }, required: ["agentAddress", "tier", "cycle"] },
     annotations: READ_ANNOTATIONS
@@ -96,7 +96,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "agent-trust-gate-mcp", version: "1.1.0" }
+          serverInfo: { name: "agent-trust-gate-mcp", version: "1.2.0" }
         }
       });
     } else if (method === "tools/list") {
@@ -104,14 +104,14 @@ rl.on("line", async (line) => {
     } else if (method === "tools/call") {
       const { name, arguments: args } = params;
       let output;
-      if (name === "check_agent_trust_status") {
+      if (name === "get_agent_trust_status" || name === "check_agent_trust_status") {
         const res = await gate.checkAgentTier(args.agentAddress);
         const tiers = ["None", "Silver", "Gold", "Platinum"];
         output = { tier: tiers[Number(res[0])] || "Unknown", reputation: Number(res[1]), expiry: Number(res[2]), active: Boolean(res[3]), suspended: Boolean(res[4]), erc8004AgentId: res[5].toString() };
-      } else if (name === "verify_provider_access") {
+      } else if (name === "get_provider_access" || name === "verify_provider_access") {
         const allowed = await gate.hasSiteAccess(args.agentAddress, args.providerAddress);
         output = { allowed: Boolean(allowed), contractAddress: CONTRACT_ADDRESS };
-      } else if (name === "quote_tier_price") {
+      } else if (name === "get_tier_price" || name === "quote_tier_price") {
         const [usd, eth] = await gate.previewTierPrice(args.agentAddress, args.tier, args.cycle);
         output = { usdFormatted: ethers.formatUnits(usd, 6) + " USD", ethFormatted: ethers.formatEther(eth) + " ETH", usdRaw: usd.toString(), ethWei: eth.toString() };
       } else if (name === "build_purchase_tier_tx") {

@@ -1,58 +1,68 @@
-# AgentTrustGate
+# agent-trust-gate (Python Client & Agent Framework Integrations)
 
-**Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and HTTP 402 Access-Pass Protocol on Base.**
+Zero-dependency Python client and native tool adapters for **AgentTrustGate** on **Base Mainnet** (Chain ID: 8453). Verify on-chain AI agent reputation, subscription tiers, ERC-8004 identity, and HTTP 402 paid access without centralized databases.
 
-`AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant USDC settlement.
-
-## Core Architecture
-
-- **100% Non-Custodial & Non-Refundable Settlement:** All USDC payments settle atomically within the transaction (`70%` to Provider payout wallet / `30%` to Protocol Treasury on provider hourly passes; `100%` to Treasury on global Silver/Gold/Platinum tiers).
-- **Optional ERC-8004 Identity Linking:** Agents can optionally bind their existing `ERC-8004` on-chain ID for an immediate `+10` reputation boost without blocking unlinked agents.
-- **Dynamic Reputation Engine (`0..100`):** Rewards early/on-time renewals and multi-month commitments while penalizing late renewals and revoking privileges after 3 distinct provider misbehavior reports within 7 days.
-
-## Quick Integration for Providers
-
-### Node.js / Express
+## Installation
 
 ```bash
-npm install agent-trust-gate-sdk
-```
-```javascript
-const express = require("express");
-const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
+# Core zero-dependency client
+pip install agent-trust-gate
 
-const app = express();
-const gate = new AgentTrustGateSDK({
-  rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
-  providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
-});
-
-app.use("/api/data", gate.expressMiddleware());
+# Optional framework extras
+pip install "agent-trust-gate[langchain]"
+pip install "agent-trust-gate[crewai]"
 ```
 
-### Python (Zero-Dependency)
+## Quickstart (Core Client)
+
 ```python
 from agent_trust_gate import AgentTrustGateClient
 
-gate = AgentTrustGateClient(
-    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
-    provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
+client = AgentTrustGateClient(
+    provider_address="0xYourProviderWalletAddress"
 )
 
-if not gate.has_site_access(agent_wallet_address):
-    pass # Return HTTP 402 Payment Required
+# 1. Verify HTTP 402 / subscription site access
+allowed = client.has_site_access("0xAgentWalletAddress")
+
+# 2. Query on-chain tier, reputation (0-100), and ERC-8004 ID
+status = client.get_agent_trust_status("0xAgentWalletAddress")
+print(status)
 ```
 
-## License
+## AI Agent Framework Integrations
 
-MIT
+### LangChain
+```python
+from agent_trust_gate import get_langchain_tools
 
-## Official Base Mainnet Deployment (Verified)
+tools = get_langchain_tools()
+# Pass tools directly to create_react_agent or AgentExecutor
+```
 
-- **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Verified on BaseScan)
-- **Accepted Settlement Assets:**
-  - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing)
-  - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-  - **DAI (Decentralized):** `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb`
+### CrewAI
+```python
+from agent_trust_gate import get_crewai_tools
+
+tools = get_crewai_tools()
+# Pass tools directly to CrewAI Agent(tools=tools)
+```
+
+### AutoGen & LlamaIndex
+```python
+from agent_trust_gate import get_autogen_functions
+
+functions = get_autogen_functions()
+```
+
+### OpenAI Agents SDK / Function Calling
+```python
+from agent_trust_gate import get_openai_tool_schemas
+
+schemas = get_openai_tool_schemas()
+```
+
+## Verified Protocol Contract (Base Mainnet)
+- **Contract Address:** 0x3db1C9EAC03636C3738864e9Ee5275FB8035b148
+- **Documentation:** https://sameralnemary.github.io/AgentTrustGate/
+- **Source Code:** https://github.com/SamerAlnemary/AgentTrustGate

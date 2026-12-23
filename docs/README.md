@@ -44,6 +44,23 @@ app.use("/api/data", gate.expressMiddleware());
 
 ```bash
 pip install agent-trust-gate
+# Optional AI agent framework adapters (LangChain, CrewAI, AutoGen, OpenAI):
+pip install "agent-trust-gate[all]"
+```
+
+### AI Agent Framework Integrations (LangChain, CrewAI, AutoGen, OpenAI)
+```python
+from agent_trust_gate import (
+    get_langchain_tools,
+    get_crewai_tools,
+    get_autogen_functions,
+    get_openai_tool_schemas,
+)
+
+langchain_tools = get_langchain_tools()
+crewai_tools = get_crewai_tools()
+autogen_funcs = get_autogen_functions()
+openai_schemas = get_openai_tool_schemas()
 ```
 
 ```python
@@ -121,9 +138,9 @@ The production source code, container runtime, and package manifests for **agent
 
 | Tool Name | Mode | On-Chain Capability |
 | :--- | :--- | :--- |
-| **check_agent_trust_status** | Read | Queries active tier (Silver/Gold/Platinum), reputation (0-100), expiry, and ERC-8004 ID |
-| **verify_provider_access** | Read | Verifies whether an agent holds active site/API access for a specific provider |
-| **quote_tier_price** | Read | Calculates real-time USD (6-dec) and Chainlink-quoted ETH prices across billing cycles |
+| **get_agent_trust_status** | Read | Queries active tier (Silver/Gold/Platinum), reputation (0-100), expiry, and ERC-8004 ID |
+| **get_provider_access** | Read | Verifies whether an agent holds active site/API access for a specific provider |
+| **get_tier_price** | Read | Calculates real-time USD (6-dec) and Chainlink-quoted ETH prices across billing cycles |
 | **build_purchase_tier_tx** | Tx Builder | Builds unsigned ETH or USDC transaction payload to purchase or renew a tier |
 | **build_hourly_pass_tx** | Tx Builder | Builds unsigned ETH or USDC transaction payload for hourly access (1-720 hrs) |
 | **build_bind_erc8004_tx** | Tx Builder | Builds unsigned transaction payload to bind an ERC-8004 Agent NFT identity |
