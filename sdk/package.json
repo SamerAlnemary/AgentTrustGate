@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "agent-trust-gate-sdk",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-database, non-custodial on-chain AI agent identity, reputation, and HTTP 402 access-gate middleware on Base.",
   "main": "index.js",
   "keywords": [
@@ -13,12 +13,15 @@
     "micropayments",
     "web3"
   ],
+  "author": "Samer Sultan Dubaiaan Alnemari",
   "license": "MIT",
   "peerDependencies": {
     "ethers": "^6.0.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com"
-  }
+    "url": "git+https://github.com/SamerAlnemary/AgentTrustGate.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://github.com/SamerAlnemary/AgentTrustGate#readme"
 }

@@ -1,14 +1,29 @@
-{
+﻿{
   "name": "agent-trust-gate-mcp",
-  "version": "1.1.0",
-  "description": "Model Context Protocol (MCP) server enabling AI agents to query AgentTrustGate reputation, pricing, and site access on Base Mainnet.",
+  "version": "1.1.1",
+  "description": "Model Context Protocol (MCP) server enabling AI agents to query AgentTrustGate reputation, tier status, pricing, and site access on Base Mainnet.",
   "main": "index.js",
   "bin": {
     "agent-trust-gate-mcp": "index.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SamerAlnemary/AgentTrustGate.git",
+    "directory": "mcp-server"
+  },
+  "homepage": "https://github.com/SamerAlnemary/AgentTrustGate#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "base",
+    "http-402",
+    "x402",
+    "erc-8004",
+    "onchain-reputation"
+  ],
   "dependencies": {
     "ethers": "^6.13.0"
   },
   "license": "MIT"
 }
-

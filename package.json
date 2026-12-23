@@ -1,14 +1,29 @@
-{
+﻿{
   "name": "agenttrustgate",
-  "version": "1.0.0",
-  "description": "",
+  "version": "3.0.0",
+  "description": "Autonomous, non-custodial on-chain AI agent identity, dynamic reputation, and HTTP 402 multi-asset access protocol on Base.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npx hardhat test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SamerAlnemary/AgentTrustGate.git"
+  },
+  "homepage": "https://github.com/SamerAlnemary/AgentTrustGate#readme",
+  "keywords": [
+    "ai-agents",
+    "base",
+    "erc-8004",
+    "http-402",
+    "kya",
+    "mcp-server",
+    "micropayments",
+    "smart-contracts",
+    "x402"
+  ],
+  "author": "Samer Sultan Dubaiaan Alnemari",
+  "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^6.1.2",
     "@types/node": "^26.6.12",
