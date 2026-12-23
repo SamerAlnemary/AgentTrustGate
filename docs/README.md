@@ -1,0 +1,159 @@
+# AgentTrustGate v3.0
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate) [![npm SDK](https://shields.io/npm/v/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP](https://shields.io/npm/v/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI](https://shields.io/pypi/v/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+
+**Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
+
+`AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
+
+## 🌐 Official Base Mainnet Deployment (Verified)
+
+| Parameter / Asset | Identifier / Contract Address | Verification & Role |
+| :--- | :--- | :--- |
+| **Target Network** | Base Mainnet (Chain ID: `8453`) | Production L2 Settlement Layer |
+| **Core Protocol Contract** | `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` | Exact-Match Verified Source & ABI |
+| **💎 Native ETH** | `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70` | Dynamic Chainlink ETH/USD Oracle Feed |
+| **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
+| **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
+
+[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
+
+## ⚡ Quick Integration for Providers & AI Agents
+
+### 1. Node.js / Express SDK
+
+```bash
+npm install agent-trust-gate-sdk
+```
+
+```javascript
+const express = require("express");
+const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
+
+const app = express();
+const gate = new AgentTrustGateSDK({
+  rpcUrl: "https://mainnet.base.org",
+  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
+});
+
+app.use("/api/data", gate.expressMiddleware());
+```
+
+### 2. Python Zero-Dependency Client
+
+```bash
+pip install agent-trust-gate
+```
+
+```python
+from agent_trust_gate import AgentTrustGateClient
+
+gate = AgentTrustGateClient(
+    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+    provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
+)
+
+if not gate.has_site_access(agent_wallet_address):
+    pass  # Return HTTP 402 Payment Required
+```
+
+### 3. AI Agent MCP Server (Model Context Protocol)
+
+```bash
+npx agent-trust-gate-mcp
+```
+
+## 🏗️ Protocol Architecture & Visual Diagrams
+
+### 1. System Overview & HTTP 402 Security Gate
+
+![AgentTrustGate v3.0 Architecture](assets/architecture-overview.jpeg)
+
+> **Architectural Summary:** Incoming traffic from autonomous LLM agents, MCP servers, and enterprise fleets passes through a zero-database `HTTP 402` security gate verified against Base Mainnet (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`), routing **70%** of provider pass fees directly to publishers and **30%** to the protocol treasury with zero fund custody.
+
+### 2. Zero-Database HTTP 402 Request Lifecycle
+
+![HTTP 402 Request Flow](assets/http402-request-flow.jpeg)
+
+> **Execution Flow:** Unverified agent requests (`GET /api/data`) receive a deterministic `HTTP 402 Payment Required` challenge. Upon atomic on-chain settlement, subsequent requests pass sub-millisecond, zero-gas edge verification via `hasSiteAccess(agent, provider)`.
+
+### 3. Sovereign Multi-Asset Settlement & Chainlink Oracle
+
+![Multi-Asset Settlement](assets/multi-asset-settlement.jpeg)
+
+> **Multi-Asset Routing:** Supports Native ETH (dynamically priced via the Chainlink ETH/USD feed), 6-decimal USDC, 18-decimal DAI, and sponsored payments (`purchaseTierFor` / `buyProviderHourlyPassFor`) for enterprise treasuries and `x402` facilitators.
+
+### 4. Dynamic Know-Your-Agent (KYA) Reputation Engine
+
+![KYA Reputation Engine](assets/kya-reputation-engine.jpeg)
+
+> **Trust & Slashing Mechanics:** Bounded `0-100` reputation score combining positive trust signals (`ERC-8004` identity binding `+10`, annual commitment `+25`, Platinum 12-seat fleet inheritance) with automated risk controls (15-day dormancy decay and 3-provider auto-suspension).
+
+### 5. Developer & AI Agent Integration Ecosystem (NPM, PyPI & MCP)
+
+![Developer Ecosystem](assets/developer-ecosystem.jpeg)
+
+> **Plug-and-Play Integration:** Production-ready packages across **NPM** (`agent-trust-gate-sdk`), **PyPI** (`agent-trust-gate`), and a native **Model Context Protocol** server (`agent-trust-gate-mcp`) enabling autonomous AI agent self-verification.
+
+## 📜 Documentation, Security & Licensing
+
+| Document | File / Reference | Verification & Scope |
+| :--- | :--- | :--- |
+| **Technical Whitepaper** | [WHITEPAPER.md](WHITEPAPER.md) | Archived at CERN / Zenodo (10.5281/zenodo.25311343) |
+| **Security Audit Report** | [audits/SECURITY_AUDIT_REPORT.md](audits/SECURITY_AUDIT_REPORT.md) | Trail of Bits Slither Static Analysis (0 Crit / 0 High) |
+| **Terms of Service** | [TERMS.md](TERMS.md) | Non-custodial & non-refundable protocol usage terms |
+| **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
+| **Software License** | [LICENSE](LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
+
+## ⚙️ Model Context Protocol (MCP) Server Implementation
+
+The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.1.0)** are maintained directly inside [mcp-server/](mcp-server/):
+
+| Component | Repository Path | Specification |
+| :--- | :--- | :--- |
+| **Core Runtime** | [mcp-server/index.js](mcp-server/index.js) | Zero-dependency JSON-RPC 2.0 stdio server powered by ethers v6 |
+| **Package & Manifest** | [mcp-server/package.json](mcp-server/package.json) & [mcp.json](mcp-server/mcp.json) | Published on npm (agent-trust-gate-mcp) with standard MCP schema |
+| **Cloud Container** | [mcp-server/Dockerfile](mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
+| **Server Guide** | [mcp-server/README.md](mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |
+
+### 🛠️ Complete Agent Lifecycle Tools (8 Tools — 100% Non-Custodial)
+
+| Tool Name | Mode | On-Chain Capability |
+| :--- | :--- | :--- |
+| **check_agent_trust_status** | Read | Queries active tier (Silver/Gold/Platinum), reputation (0-100), expiry, and ERC-8004 ID |
+| **verify_provider_access** | Read | Verifies whether an agent holds active site/API access for a specific provider |
+| **quote_tier_price** | Read | Calculates real-time USD (6-dec) and Chainlink-quoted ETH prices across billing cycles |
+| **build_purchase_tier_tx** | Tx Builder | Builds unsigned ETH or USDC transaction payload to purchase or renew a tier |
+| **build_hourly_pass_tx** | Tx Builder | Builds unsigned ETH or USDC transaction payload for hourly access (1-720 hrs) |
+| **build_bind_erc8004_tx** | Tx Builder | Builds unsigned transaction payload to bind an ERC-8004 Agent NFT identity |
+| **build_register_provider_tx** | Tx Builder | Builds unsigned transaction payload to register a service provider and hourly rate |
+| **build_report_misbehavior_tx** | Tx Builder | Builds unsigned transaction payload for providers to report agent misbehavior |
+
+---
+
+## 🔬 Research & Theoretical Foundations
+
+| Domain | Publication Title | Archive & Identifier |
+| :--- | :--- | :--- |
+| **Protocol Architecture & AI Economy** | *AgentTrustGate v3.0: Non-Custodial AI Agent Identity & HTTP 402 Settlement* | [![Zenodo DOI](https://shields.io/badge/Zenodo-10.5281%2Fzenodo.25311343-1682d4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25311343) |
+| **Distributed Systems & Web3 Security** | *Autonomous Multi-chain Swarm Orchestration Engine: Cryptographic Bytecode Evasion, Low-latency State Manipulation & Distributed Mitigation Frameworks* | [![SSRN Pre-print](https://shields.io/badge/SSRN-Abstract%207693207-0052FF)](https://ssrn.com/abstract=7693207) |
+
+---
+
+<div align="center">
+
+<img src="assets/AgentTrustGate-Protocol.jpeg" alt="AgentTrustGate Logo" width="64" />
+
+### **AgentTrustGate Protocol**
+
+**Architected & Solo-Engineered in Saudi Arabia** <img src="assets/sa-flag.png" alt="Saudi Arabia" width="22" align="absmiddle" />  
+*AI-Augmented Autonomous Infrastructure for the Global Agentic Economy*
+
+<br/>
+
+[![SSRN Author Portfolio](https://shields.io/badge/SSRN-Author_Portfolio-0B0F19?style=for-the-badge)](https://ssrn.com/author=9323852)
+
+**Samer Sultan Dubaiaan Alnemari**
+
+</div>
