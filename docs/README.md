@@ -48,7 +48,7 @@ pip install agent-trust-gate
 pip install "agent-trust-gate[all]"
 ```
 
-`python
+```python
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
@@ -61,6 +61,7 @@ if not gate.has_site_access(agent_wallet_address):
 ```
 
 ### AI Agent Framework Integrations (LangChain, CrewAI, AutoGen, OpenAI)
+
 ```python
 from agent_trust_gate import (
     get_langchain_tools,
@@ -75,7 +76,7 @@ autogen_funcs = get_autogen_functions()
 openai_schemas = get_openai_tool_schemas()
 ```
 
-``### 3. AI Agent MCP Server (Model Context Protocol)
+### 3. AI Agent MCP Server (Model Context Protocol)
 
 ```bash
 npx agent-trust-gate-mcp
