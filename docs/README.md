@@ -49,6 +49,10 @@ pip install "agent-trust-gate[all]"
 ```
 
 ### AI Agent Framework Integrations (LangChain, CrewAI, AutoGen, OpenAI)
+
+![Multi-Framework Integration Architecture](assets/framework-integrations.jpeg)
+
+> **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
 ```python
 from agent_trust_gate import (
     get_langchain_tools,
