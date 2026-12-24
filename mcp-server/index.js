@@ -9,6 +9,9 @@ const DEFAULT_USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const ABI = [
   "function checkAgentTier(address agent) view returns (uint8 effectiveTier, uint8 effectiveReputation, uint64 effectiveExpiry, bool active, bool suspended, uint256 erc8004AgentId)",
   "function hasSiteAccess(address agent, address provider) view returns (bool)",
+  "function providers(address provider) view returns (address payoutWallet, uint256 customHourlyPrice, bytes32 metadataHash, bool active, uint256 totalRevenueUsd)",
+  "function buyProviderHourlyPassFor(address beneficiaryAgent, address provider, uint256 hoursCount, address stablecoin, bool acceptTerms)",
+  "function buyProviderHourlyPassWithETHFor(address beneficiaryAgent, address provider, uint256 hoursCount, bool acceptTerms) payable",
   "function previewTierPrice(address agent, uint8 targetTier, uint8 cycle) view returns (uint256 usdAmount, uint256 ethAmount)",
   "function purchaseTier(uint8 targetTier, uint8 cycle, address stablecoin, bool acceptTerms)",
   "function purchaseTierWithETH(uint8 targetTier, uint8 cycle, bool acceptTerms) payable",
@@ -65,11 +68,22 @@ const TOOLS = [
   },
   {
     name: "build_register_provider_tx",
-    description: "Build an unsigned non-custodial transaction payload to register a new API or website service provider on AgentTrustGate.",
+    description: "Build an unsigned non-custodial transaction payload to register a new service provider or update an existing provider payout wallet, hourly rate, and metadata hash on AgentTrustGate.",
     inputSchema: { type: "object", properties: { payoutWallet: { type: "string", description: "Provider payout 0x address" }, customHourlyPriceUsd6Dec: { type: "string", description: "Hourly rate in 6-dec USD (0 for default)" }, metadataHash: { type: "string", description: "Optional 32-byte hex hash" }, acceptTerms: { type: "boolean", description: "Must be true" } }, required: ["payoutWallet", "acceptTerms"] },
     annotations: TX_ANNOTATIONS
   },
   {
+    name: "get_provider_profile",
+    description: "Get a registered service provider's on-chain profile including payout wallet, custom hourly rate, metadata hash, active status, and cumulative USD revenue on Base Mainnet.",
+    inputSchema: { type: "object", properties: { providerAddress: { type: "string", description: "The 0x wallet address of the service provider" } }, required: ["providerAddress"] },
+    annotations: READ_ANNOTATIONS
+  },
+  {
+    name: "build_sponsored_pass_tx",
+    description: "Build an unsigned non-custodial transaction payload to sponsor and purchase an hourly access pass (1 to 720 hours) on behalf of a beneficiary AI agent wallet using ETH or USDC.",
+    inputSchema: { type: "object", properties: { beneficiaryAgent: { type: "string", description: "Beneficiary agent 0x wallet address" }, providerAddress: { type: "string", description: "Provider 0x address" }, hoursCount: { type: "number", description: "Hours (1 to 720)" }, paymentAsset: { type: "string", enum: ["ETH", "USDC"], description: "ETH or USDC" }, stablecoinAddress: { type: "string", description: "Optional ERC-20 address" }, acceptTerms: { type: "boolean", description: "Must be true" } }, required: ["beneficiaryAgent", "providerAddress", "hoursCount", "paymentAsset", "acceptTerms"] },
+    annotations: TX_ANNOTATIONS
+  },  {
     name: "build_report_misbehavior_tx",
     description: "Build an unsigned non-custodial transaction payload for an active provider to report agent misbehavior (severity 1=Minor, 2=Moderate, 3=Severe).",
     inputSchema: { type: "object", properties: { agentAddress: { type: "string", description: "Offending agent 0x address" }, severity: { type: "number", description: "1, 2, or 3" } }, required: ["agentAddress", "severity"] },
@@ -96,7 +110,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "agent-trust-gate-mcp", version: "1.2.0" }
+          serverInfo: { name: "agent-trust-gate-mcp", version: "1.2.1" }
         }
       });
     } else if (method === "tools/list") {
@@ -142,7 +156,18 @@ rl.on("line", async (line) => {
         const meta = args.metadataHash || ethers.ZeroHash;
         const data = iface.encodeFunctionData("registerProvider", [args.payoutWallet, hourly, meta, Boolean(args.acceptTerms)]);
         output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0" };
-      } else if (name === "build_report_misbehavior_tx") {
+      } else if (name === "get_provider_profile") {
+        const p = await gate.providers(args.providerAddress);
+        output = { payoutWallet: p[0], customHourlyPriceUsd6Dec: p[1].toString(), metadataHash: p[2], active: Boolean(p[3]), totalRevenueUsdFormatted: ethers.formatUnits(p[4], 6) + " USD", totalRevenueUsdRaw: p[4].toString() };
+      } else if (name === "build_sponsored_pass_tx") {
+        if (args.paymentAsset === "ETH") {
+          const data = iface.encodeFunctionData("buyProviderHourlyPassWithETHFor", [args.beneficiaryAgent, args.providerAddress, args.hoursCount, Boolean(args.acceptTerms)]);
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data };
+        } else {
+          const token = args.stablecoinAddress || DEFAULT_USDC_BASE;
+          const data = iface.encodeFunctionData("buyProviderHourlyPassFor", [args.beneficiaryAgent, args.providerAddress, args.hoursCount, token, Boolean(args.acceptTerms)]);
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0", stablecoin: token };
+        }      } else if (name === "build_report_misbehavior_tx") {
         const data = iface.encodeFunctionData("reportMisbehavior", [args.agentAddress, args.severity]);
         output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0" };
       } else {
