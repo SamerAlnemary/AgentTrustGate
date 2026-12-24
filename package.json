@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "agenttrustgate",
   "version": "3.0.0",
   "description": "Autonomous, non-custodial on-chain AI agent identity, dynamic reputation, and HTTP 402 multi-asset access protocol on Base.",
@@ -23,7 +23,7 @@
     "x402"
   ],
   "author": "Samer Sultan Dubaiaan Alnemari",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^6.1.2",
     "@types/node": "^26.6.12",
