@@ -1,3 +1,5 @@
+<div align="center">
+
 ﻿# AgentTrustGate v3.0
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate) [![npm SDK](https://shields.io/npm/v/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP](https://shields.io/npm/v/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI](https://shields.io/pypi/v/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
@@ -5,6 +7,12 @@
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
 `AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
+
+[Base Mainnet](#official-base-mainnet-deployment-verified) · [Live Ecosystem Service](#-live-ecosystem-reference-service-production-on-base-mainnet) · [Quick Integration](#-quick-integration-for-providers--ai-agents) · [Security Audits](#-security-audits--protocol-verification) · [Documentation & Citation](#-documentation-security--licensing)
+
+</div>
+
+---
 
 ## 🌐 Official Base Mainnet Deployment (Verified)
 
