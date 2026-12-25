@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 ﻿# AgentTrustGate v3.0
 
@@ -220,4 +220,5 @@ The production source code, container runtime, and package manifests for **agent
 **Samer Sultan Dubaiaan Alnemari**
 
 </div>
+
 
