@@ -40,7 +40,7 @@
 | **Public Interfaces & OpenAPI** | [SamerAlnemary/AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) |
 
 ```bash
-# Test the live Web-to-Markdown gateway (3 free trial pages, no wallet required):
+# Test the live Web-to-Markdown gateway (5 free trial pages, no wallet required):
 curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://example.org"
 ```
 
@@ -220,6 +220,7 @@ The production source code, container runtime, and package manifests for **agent
 **Samer Sultan Dubaiaan Alnemari**
 
 </div>
+
 
 
 
