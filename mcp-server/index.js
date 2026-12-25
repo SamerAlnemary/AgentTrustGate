@@ -110,7 +110,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "agent-trust-gate-mcp", version: "1.2.1" }
+          serverInfo: { name: "agent-trust-gate-mcp", version: "1.2.2" }
         }
       });
     } else if (method === "tools/list") {
@@ -132,44 +132,44 @@ rl.on("line", async (line) => {
         if (args.paymentAsset === "ETH") {
           const [, ethAmount] = await gate.previewTierPrice(args.agentAddress, args.tier, args.cycle);
           const data = iface.encodeFunctionData("purchaseTierWithETH", [args.tier, args.cycle, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: ethAmount.toString(), valueEth: ethers.formatEther(ethAmount) };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: ethAmount.toString(), valueEth: ethers.formatEther(ethAmount) };
         } else {
           const token = args.stablecoinAddress || DEFAULT_USDC_BASE;
           const [usdAmount] = await gate.previewTierPrice(args.agentAddress, args.tier, args.cycle);
           const data = iface.encodeFunctionData("purchaseTier", [args.tier, args.cycle, token, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0", approvalToken: token, approvalAmountRaw: usdAmount.toString() };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0", approvalToken: token, approvalAmountRaw: usdAmount.toString() };
         }
       } else if (name === "build_hourly_pass_tx") {
         if (args.paymentAsset === "ETH") {
           const data = iface.encodeFunctionData("buyProviderHourlyPassWithETH", [args.providerAddress, args.hoursCount, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE };
         } else {
           const token = args.stablecoinAddress || DEFAULT_USDC_BASE;
           const data = iface.encodeFunctionData("buyProviderHourlyPass", [args.providerAddress, args.hoursCount, token, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0", stablecoin: token };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0", stablecoin: token };
         }
       } else if (name === "build_bind_erc8004_tx") {
         const data = iface.encodeFunctionData("bindERC8004Identity", [BigInt(args.erc8004AgentId), Boolean(args.acceptTerms)]);
-        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0" };
+        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0" };
       } else if (name === "build_register_provider_tx") {
         const hourly = BigInt(args.customHourlyPriceUsd6Dec || "0");
         const meta = args.metadataHash || ethers.ZeroHash;
         const data = iface.encodeFunctionData("registerProvider", [args.payoutWallet, hourly, meta, Boolean(args.acceptTerms)]);
-        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0" };
+        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0" };
       } else if (name === "get_provider_profile") {
         const p = await gate.providers(args.providerAddress);
         output = { payoutWallet: p[0], customHourlyPriceUsd6Dec: p[1].toString(), metadataHash: p[2], active: Boolean(p[3]), totalRevenueUsdFormatted: ethers.formatUnits(p[4], 6) + " USD", totalRevenueUsdRaw: p[4].toString() };
       } else if (name === "build_sponsored_pass_tx") {
         if (args.paymentAsset === "ETH") {
           const data = iface.encodeFunctionData("buyProviderHourlyPassWithETHFor", [args.beneficiaryAgent, args.providerAddress, args.hoursCount, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE };
         } else {
           const token = args.stablecoinAddress || DEFAULT_USDC_BASE;
           const data = iface.encodeFunctionData("buyProviderHourlyPassFor", [args.beneficiaryAgent, args.providerAddress, args.hoursCount, token, Boolean(args.acceptTerms)]);
-          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0", stablecoin: token };
+          output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0", stablecoin: token };
         }      } else if (name === "build_report_misbehavior_tx") {
         const data = iface.encodeFunctionData("reportMisbehavior", [args.agentAddress, args.severity]);
-        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: data, valueWei: "0" };
+        output = { chainId: 8453, to: CONTRACT_ADDRESS, data: withBuilderSuffix(data), builderCode: BUILDER_CODE, valueWei: "0" };
       } else {
         throw new Error("Unknown tool: " + name);
       }

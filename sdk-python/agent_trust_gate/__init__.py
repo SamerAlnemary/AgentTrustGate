@@ -13,4 +13,6 @@ __all__ = [
     "get_autogen_functions",
     "get_openai_tool_schemas",
 ]
-__version__ = "1.1.0"
+__version__ = "1.1.1"
+BUILDER_CODE = "bc_zv6ukcfq"
+BUILDER_DATA_SUFFIX = "0x62635f7a7636756b6366710b0080218021802180218021802180218021"

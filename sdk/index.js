@@ -1,5 +1,8 @@
 const { ethers } = require("ethers");
 
+const BUILDER_CODE = "bc_zv6ukcfq";
+const BUILDER_DATA_SUFFIX = "0x62635f7a7636756b6366710b0080218021802180218021802180218021";
+
 const ABI = [
   "function hasSiteAccess(address agent, address provider) external view returns (bool)",
   "function checkAgentTier(address agent) external view returns (uint8 effectiveTier, uint8 effectiveReputation, uint64 effectiveExpiry, bool active, bool suspended, uint256 erc8004AgentId)"
@@ -56,6 +59,8 @@ class AgentTrustGateSDK {
           chainId: 8453,
           contractAddress: await this.contract.getAddress(),
           providerAddress: this.providerAddress,
+        builderCode: BUILDER_CODE,
+        builderDataSuffix: BUILDER_DATA_SUFFIX,
           agentStatus: status
         });
       } catch (err) {
@@ -65,4 +70,4 @@ class AgentTrustGateSDK {
   }
 }
 
-module.exports = { AgentTrustGateSDK };
+module.exports = { AgentTrustGateSDK, BUILDER_CODE, BUILDER_DATA_SUFFIX };

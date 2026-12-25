@@ -12,6 +12,8 @@
     "explorerUrl": "https://basescan.org"
   },
   "contractAddress": "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  "builderCode": "bc_zv6ukcfq",
+  "builderDataSuffix": "0x62635f7a7636756b6366710b0080218021802180218021802180218021",
   "termsHash": "0x4bb6f918e4deed2ae7fcb7a974df15f1d013b33b9f0529ae066296d888fd76ac",
   "acceptedAssets": {
     "ETH": {

@@ -11,6 +11,7 @@
 | Parameter / Asset | Identifier / Contract Address | Verification & Role |
 | :--- | :--- | :--- |
 | **Target Network** | Base Mainnet (Chain ID: `8453`) | Production L2 Settlement Layer |
+| **Base Builder Code (ERC-8021)** | `bc_zv6ukcfq` |
 | **Core Protocol Contract** | `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` | Exact-Match Verified Source & ABI |
 | **💎 Native ETH** | `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70` | Dynamic Chainlink ETH/USD Oracle Feed |
 | **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
