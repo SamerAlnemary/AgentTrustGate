@@ -1,4 +1,4 @@
-# AgentTrustGate v3.0
+﻿# AgentTrustGate v3.0
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate) [![npm SDK](https://shields.io/npm/v/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP](https://shields.io/npm/v/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI](https://shields.io/pypi/v/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
@@ -18,6 +18,25 @@
 | **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
 
 [![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
+
+## 🌐 Live Ecosystem Reference Service (Production on Base Mainnet)
+
+**AgentSafeReader** is the flagship first-party commercial Web-to-Markdown API built atop **AgentTrustGate v3.0**, demonstrating zero-database edge verification, mandatory `ERC-8004` identity gating, SHA-256 content attestation, and deterministic hourly circuit breakers against indirect prompt injection and runaway agent loops.
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Service Name** | **AgentSafeReader** (Fast Web-to-Markdown API & Anti-Injection Firewall) |
+| **Live Edge Gateway** | `https://agent-safe-reader.agenttrustgate.workers.dev` |
+| **Registered Provider Wallet** | `0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A` |
+| **Settlement Model** | Multi-Asset Non-Custodial (**ETH / USDC / DAI** — `$0.15 USD/hr` base rate, 3-page free trial) |
+| **Public Interfaces & OpenAPI** | [SamerAlnemary/AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) |
+
+```bash
+# Test the live Web-to-Markdown gateway (3 free trial pages, no wallet required):
+curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://example.org"
+```
+
+---
 
 ## ⚡ Quick Integration for Providers & AI Agents
 
@@ -121,6 +140,17 @@ npx agent-trust-gate-mcp
 
 > **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
 
+## 🛡️ Security Audits & Protocol Verification
+
+| Verification Layer | Tool / Standard | Empirical Result | Status |
+| :--- | :--- | :--- | :---: |
+| **Static Smart Contract Analysis** | Slither Security Analyzer | 0 Critical / 0 High Vulnerabilities | **PASSED** |
+| **Automated Vulnerability Audit** | SolidityScan Production Audit | **89.35 / 100** (Great Security Rating) | **PASSED** |
+| **Live Mainnet Deployment** | Base L2 (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
+| **First-Party Commercial Service** | [AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) | 6/6 OWASP, Chaos & Concurrency Gates | **PRODUCTION** |
+
+---
+
 ## 📜 Documentation, Security & Licensing
 
 | Document | File / Reference | Verification & Scope |
@@ -182,3 +212,4 @@ The production source code, container runtime, and package manifests for **agent
 **Samer Sultan Dubaiaan Alnemari**
 
 </div>
+

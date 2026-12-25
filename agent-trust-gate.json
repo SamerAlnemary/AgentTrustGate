@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "AgentTrustGate",
   "version": "3.0.0",
   "author": "Samer Sultan Dubaiaan Alnemari",
@@ -46,5 +46,22 @@
       "purchaseTierFor(address,uint8,uint8,address,bool)",
       "purchaseTierWithETHFor(address,uint8,uint8,bool)"
     ]
-  }
+  },
+  "verifiedProviders": [
+    {
+      "name": "AgentSafeReader",
+      "category": "Web-to-Markdown & Anti-Prompt Injection Firewall",
+      "providerAddress": "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A",
+      "endpoint": "https://agent-safe-reader.agenttrustgate.workers.dev",
+      "discoveryUrl": "https://agent-safe-reader.agenttrustgate.workers.dev/.well-known/agent-trust-gate.json",
+      "repository": "https://github.com/SamerAlnemary/AgentSafeReader",
+      "acceptedAssets": [
+        "ETH",
+        "USDC",
+        "DAI"
+      ],
+      "anonymousTrialPages": 3
+    }
+  ]
 }
+
