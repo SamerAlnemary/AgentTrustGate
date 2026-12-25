@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-﻿# AgentTrustGate v3.0
+﻿<h1>AgentTrustGate v3.0</h1>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate) [![npm SDK](https://shields.io/npm/v/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP](https://shields.io/npm/v/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI](https://shields.io/pypi/v/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
@@ -220,5 +220,6 @@ The production source code, container runtime, and package manifests for **agent
 **Samer Sultan Dubaiaan Alnemari**
 
 </div>
+
 
 
