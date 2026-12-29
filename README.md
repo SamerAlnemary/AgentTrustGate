@@ -9,12 +9,13 @@
 
 `AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
 
-[Base Mainnet](#official-base-mainnet-deployment-verified) · [Live Ecosystem Service](#-live-ecosystem-reference-service-production-on-base-mainnet) · [Quick Integration](#-quick-integration-for-providers--ai-agents) · [Security Audits](#-security-audits--protocol-verification) · [Documentation & Citation](#-documentation-security--licensing)
+[Base Mainnet](#base-mainnet) · [Live Ecosystem Service](#live-ecosystem) · [Quick Integration](#quick-integration) · [Security Audits](#security-audits) · [SDK Guardrails](#sdk-guardrails) · [Testing](#testing) · [Documentation & Citation](#documentation-citation)
 
 </div>
 
 ---
 
+<a name="base-mainnet"></a>
 ## 🌐 Official Base Mainnet Deployment (Verified)
 
 | Parameter / Asset | Identifier / Contract Address | Verification & Role |
@@ -28,6 +29,7 @@
 
 [![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
 
+<a name="live-ecosystem"></a>
 ## 🌐 Live Ecosystem Reference Service (Production on Base Mainnet)
 
 **AgentSafeReader** is the flagship first-party commercial Web-to-Markdown API built atop **AgentTrustGate v3.0**, demonstrating zero-database edge verification, mandatory `ERC-8004` identity gating, SHA-256 content attestation, and deterministic hourly circuit breakers against indirect prompt injection and runaway agent loops.
@@ -47,6 +49,7 @@ curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://e
 
 ---
 
+<a name="quick-integration"></a>
 ## ⚡ Quick Integration for Providers & AI Agents
 
 ### 1. Node.js / Express SDK
@@ -149,6 +152,7 @@ npx agent-trust-gate-mcp
 
 > **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
 
+<a name="security-audits"></a>
 ## 🛡️ Security Audits & Protocol Verification
 
 | Verification Layer | Tool / Standard | Empirical Result | Status |
@@ -160,6 +164,7 @@ npx agent-trust-gate-mcp
 
 ---
 
+<a name="documentation-citation"></a>
 ## 📜 Documentation, Security & Licensing
 
 | Document | File / Reference | Verification & Scope |
@@ -196,6 +201,7 @@ The production source code, container runtime, and package manifests for **agent
 
 ---
 
+<a name="sdk-guardrails"></a>
 ## 🛡️ SDK Runtime Guardrails & Telemetry (v3.1)
 
 Both the **Node.js SDK** (`sdk/index.js`) and **Zero-Dependency Python SDK** (`sdk-python/agent_trust_gate`) include built-in runtime enforcement and observability layers:
@@ -206,6 +212,7 @@ Both the **Node.js SDK** (`sdk/index.js`) and **Zero-Dependency Python SDK** (`s
 
 ---
 
+<a name="testing"></a>
 ## 🧪 Testing & Verification
 
 The protocol includes dual test suites covering smart contract settlement, fuzzing, non-custodial invariants, and SDK runtime guardrails:
