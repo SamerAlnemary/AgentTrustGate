@@ -40,7 +40,7 @@ const DEFAULT_CAPABILITY_TIERS = {
 
 class AgentTrustGateSDK extends EventEmitter {
   constructor({
-    rpcUrl = "https://base.org",
+    rpcUrl = "https://mainnet.base.org",
     contractAddress,
     providerAddress,
     cacheTtlMs = 15000,
@@ -53,6 +53,7 @@ class AgentTrustGateSDK extends EventEmitter {
     this.sandbox = Boolean(sandbox);
     this.sandboxEthPriceUsd = Number(sandboxEthPriceUsd) || 2500;
     this.sandboxAgents = new Map();
+    this.usedAuthNonces = new Map();
     this.providerAddress = providerAddress || "0x0000000000000000000000000000000000000000";
     if (!this.sandbox) {
       this.provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -293,14 +294,107 @@ class AgentTrustGateSDK extends EventEmitter {
     return result;
   }
 
+  static buildAuthMessage({ agentAddress, timestamp, nonce = "", method = "GET", path = "/" }) {
+    return [
+      "AgentTrustGate Auth",
+      `Agent: ${agentAddress.toLowerCase()}`,
+      `Timestamp: ${String(timestamp)}`,
+      `Nonce: ${String(nonce)}`,
+      `Method: ${String(method).toUpperCase()}`,
+      `Path: ${String(path)}`
+    ].join("\n");
+  }
+
+  verifySignedRequest({
+    agentAddress,
+    signature,
+    timestamp,
+    nonce = "",
+    method = "GET",
+    path = "/",
+    maxAgeMs = 5 * 60 * 1000
+  }) {
+    if (!agentAddress || !ethers.isAddress(agentAddress)) {
+      return { valid: false, reason: "INVALID_OR_MISSING_AGENT_ADDRESS" };
+    }
+    if (!signature || !timestamp) {
+      return { valid: false, reason: "MISSING_SIGNATURE_OR_TIMESTAMP" };
+    }
+    const tsMs = Number(timestamp) > 1e12 ? Number(timestamp) : Number(timestamp) * 1000;
+    const now = Date.now();
+    if (!Number.isFinite(tsMs) || Math.abs(now - tsMs) > maxAgeMs) {
+      return { valid: false, reason: "EXPIRED_OR_INVALID_TIMESTAMP" };
+    }
+
+    const replayKey = `${agentAddress.toLowerCase()}_${timestamp}_${nonce}_${signature.slice(0, 20)}`;
+    if (this.usedAuthNonces.has(replayKey)) {
+      return { valid: false, reason: "REPLAY_DETECTED" };
+    }
+
+    const message = AgentTrustGateSDK.buildAuthMessage({
+      agentAddress,
+      timestamp,
+      nonce,
+      method,
+      path
+    });
+
+    let recovered;
+    try {
+      recovered = ethers.verifyMessage(message, signature);
+    } catch (_) {
+      return { valid: false, reason: "MALFORMED_SIGNATURE" };
+    }
+
+    if (recovered.toLowerCase() !== agentAddress.toLowerCase()) {
+      return { valid: false, reason: "SIGNATURE_MISMATCH" };
+    }
+
+    this.usedAuthNonces.set(replayKey, now + maxAgeMs);
+    if (this.usedAuthNonces.size > 5000) {
+      for (const [k, exp] of this.usedAuthNonces.entries()) {
+        if (exp <= now) this.usedAuthNonces.delete(k);
+      }
+    }
+
+    return { valid: true, recoveredAddress: recovered };
+  }
+
   expressMiddleware({
     estimateCostUsd = () => 0,
     extractToolChain = (req) => [req.path],
-    isBatchedRequest = (req) => Boolean(req.headers["x-agent-batch"])
+    isBatchedRequest = (req) => Boolean(req.headers["x-agent-batch"]),
+    allowAnonymous = false,
+    requireSignature = true,
+    maxSignatureAgeMs = 5 * 60 * 1000
   } = {}) {
     return async (req, res, next) => {
       const agentAddress = req.headers["x-agent-address"];
-      if (!agentAddress) return next();
+      if (!agentAddress) {
+        if (allowAnonymous) return next();
+        return res.status(401).json({
+          error: "Unauthorized: Missing x-agent-address header",
+          requiredHeaders: ["x-agent-address", "x-agent-signature", "x-agent-timestamp", "x-agent-nonce"]
+        });
+      }
+
+      if (requireSignature) {
+        const auth = this.verifySignedRequest({
+          agentAddress,
+          signature: req.headers["x-agent-signature"],
+          timestamp: req.headers["x-agent-timestamp"],
+          nonce: req.headers["x-agent-nonce"] || "",
+          method: req.method,
+          path: req.originalUrl || req.path,
+          maxAgeMs: maxSignatureAgeMs
+        });
+        if (!auth.valid) {
+          return res.status(401).json({
+            error: "Unauthorized: Invalid or missing cryptographic wallet signature",
+            reason: auth.reason
+          });
+        }
+      }
 
       try {
         const status = await this.verifyAgent(agentAddress);

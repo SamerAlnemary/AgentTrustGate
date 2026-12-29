@@ -1,4 +1,4 @@
-﻿# Privacy Policy — AgentTrustGate Protocol & MCP Server
+# Privacy Policy — AgentTrustGate Protocol & MCP Server
 
 **Effective Date:** December 2026  
 **Protocol Version:** 3.0.0

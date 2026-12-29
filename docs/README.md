@@ -170,7 +170,7 @@ npx agent-trust-gate-mcp
 | Document | File / Reference | Verification & Scope |
 | :--- | :--- | :--- |
 | **Technical Whitepaper** | [WHITEPAPER.md](WHITEPAPER.md) | Archived at CERN / Zenodo (10.5281/zenodo.25311343) |
-| **Security Audit Report** | [audits/SECURITY_AUDIT_REPORT.md](SECURITY.md) | Trail of Bits Slither Static Analysis (0 Crit / 0 High) |
+| **Automated Security Analysis Report** | [audits/SECURITY_AUDIT_REPORT.md](SECURITY.md) | Automated Slither Static Analysis & Foundry Invariant Suite (0 Crit / 0 High; pre-external audit) |
 | **Terms of Service** | [TERMS.md](TERMS.md) | Non-custodial & non-refundable protocol usage terms |
 | **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
 | **Software License** | [LICENSE](https://https://github.com/LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
@@ -181,7 +181,7 @@ The production source code, container runtime, and package manifests for **agent
 
 | Component | Repository Path | Specification |
 | :--- | :--- | :--- |
-| **Core Runtime** | [mcp-server/index.js](https://https://github.com/mcp-server/index.js) | Zero-dependency JSON-RPC 2.0 stdio server powered by ethers v6 |
+| **Core Runtime** | [mcp-server/index.js](https://https://github.com/mcp-server/index.js) | 3 read-only MCP verification tools over JSON-RPC 2.0 stdio powered by ethers v6 |
 | **Package & Manifest** | [mcp-server/package.json](https://https://github.com/mcp-server/package.json) & [mcp.json](https://https://github.com/mcp-server/mcp.json) | Published on npm (agent-trust-gate-mcp) with standard MCP schema |
 | **Cloud Container** | [mcp-server/Dockerfile](https://https://github.com/mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
 | **Server Guide** | [mcp-server/README.md](https://https://github.com/mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |

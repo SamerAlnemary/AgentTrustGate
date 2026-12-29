@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 DEFAULT_CONTRACT_ADDRESS = "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148"
-DEFAULT_RPC_URL = "https://base.org"
+DEFAULT_RPC_URL = "https://mainnet.base.org"
 
 DEFAULT_CAPABILITY_TIERS = {
     "read_only": {
@@ -57,6 +57,7 @@ class AgentTrustGateClient:
         self.kill_switch_window_sec = kill_switch_window_sec
 
         self._cache = {}
+        self._used_auth_nonces = {}
         self._reputation_history = {}
         self._revoked_agents = {}
         self._spend_windows = {}
@@ -272,3 +273,63 @@ class AgentTrustGateClient:
         }
         self._cache[key] = (status, now + self.cache_ttl)
         return status
+
+    @staticmethod
+    def build_auth_message(agent_address: str, timestamp: str, nonce: str = "", method: str = "GET", path: str = "/") -> str:
+        return "\n".join([
+            "AgentTrustGate Auth",
+            f"Agent: {agent_address.lower()}",
+            f"Timestamp: {timestamp}",
+            f"Nonce: {nonce}",
+            f"Method: {method.upper()}",
+            f"Path: {path}",
+        ])
+
+    def verify_signed_request(
+        self,
+        agent_address: str,
+        signature: str,
+        timestamp: str,
+        nonce: str = "",
+        method: str = "GET",
+        path: str = "/",
+        max_age_sec: int = 300,
+    ) -> dict:
+        if not agent_address or not agent_address.startswith("0x") or len(agent_address) != 42:
+            return {"valid": False, "reason": "INVALID_OR_MISSING_AGENT_ADDRESS"}
+        if not signature or not timestamp:
+            return {"valid": False, "reason": "MISSING_SIGNATURE_OR_TIMESTAMP"}
+        try:
+            ts_val = float(timestamp)
+            ts_sec = ts_val / 1000.0 if ts_val > 1e12 else ts_val
+        except ValueError:
+            return {"valid": False, "reason": "INVALID_TIMESTAMP"}
+
+        now = time.time()
+        if abs(now - ts_sec) > max_age_sec:
+            return {"valid": False, "reason": "EXPIRED_TIMESTAMP"}
+
+        replay_key = f"{agent_address.lower()}_{timestamp}_{nonce}_{signature[:20]}"
+        if replay_key in self._used_auth_nonces:
+            return {"valid": False, "reason": "REPLAY_DETECTED"}
+
+        try:
+            from eth_account import Account
+            from eth_account.messages import encode_defunct
+        except ImportError:
+            return {"valid": False, "reason": "ETH_ACCOUNT_NOT_INSTALLED"}
+
+        message = self.build_auth_message(agent_address, str(timestamp), nonce, method, path)
+        try:
+            recovered = Account.recover_message(encode_defunct(text=message), signature=signature)
+        except Exception:
+            return {"valid": False, "reason": "MALFORMED_SIGNATURE"}
+
+        if recovered.lower() != agent_address.lower():
+            return {"valid": False, "reason": "SIGNATURE_MISMATCH"}
+
+        self._used_auth_nonces[replay_key] = now + max_age_sec
+        if len(self._used_auth_nonces) > 5000:
+            self._used_auth_nonces = {k: exp for k, exp in self._used_auth_nonces.items() if exp > now}
+
+        return {"valid": True, "recovered_address": recovered}

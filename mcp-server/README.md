@@ -1,4 +1,4 @@
-﻿# AgentTrustGate MCP Server (`agent-trust-gate-mcp`)
+# AgentTrustGate MCP Server (`agent-trust-gate-mcp`)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme)
 

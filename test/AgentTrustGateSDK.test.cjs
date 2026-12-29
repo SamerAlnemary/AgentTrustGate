@@ -37,4 +37,104 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
     assert.strictEqual(triggered, true);
     assert.strictEqual(sdk.evaluateSpendGuard(agent, 65, 1.0).reason, "KILL_SWITCH_ACTIVE");
   });
+
+  it("verifies EIP-191 wallet signatures and blocks replay or spoofing", async function () {
+    const { ethers } = require("ethers");
+    const wallet = ethers.Wallet.createRandom();
+    const attacker = ethers.Wallet.createRandom();
+    const ts = Date.now().toString();
+    const nonce = "nonce-001";
+    const msg = AgentTrustGateSDK.buildAuthMessage({
+      agentAddress: wallet.address,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/v1/read"
+    });
+    const validSig = await wallet.signMessage(msg);
+    const spoofedSig = await attacker.signMessage(msg);
+
+    const bad = sdk.verifySignedRequest({
+      agentAddress: wallet.address,
+      signature: spoofedSig,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/v1/read"
+    });
+    assert.strictEqual(bad.valid, false);
+    assert.strictEqual(bad.reason, "SIGNATURE_MISMATCH");
+
+    const ok = sdk.verifySignedRequest({
+      agentAddress: wallet.address,
+      signature: validSig,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/v1/read"
+    });
+    assert.strictEqual(ok.valid, true);
+
+    const replay = sdk.verifySignedRequest({
+      agentAddress: wallet.address,
+      signature: validSig,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/v1/read"
+    });
+    assert.strictEqual(replay.valid, false);
+    assert.strictEqual(replay.reason, "REPLAY_DETECTED");
+  });
+
+  it("enforces fail-closed 401 in expressMiddleware when headers or signatures are missing", async function () {
+    const { ethers } = require("ethers");
+    const sbSdk = new AgentTrustGateSDK({ sandbox: true });
+    const wallet = ethers.Wallet.createRandom();
+    sbSdk.setSandboxAgent(wallet.address, { allowed: true, tier: 2, reputation: 90 });
+
+    const mw = sbSdk.expressMiddleware({ estimateCostUsd: () => 0.05 });
+
+    const makeRes = () => {
+      const r = { statusCode: 200, body: null };
+      r.status = (code) => { r.statusCode = code; return r; };
+      r.json = (data) => { r.body = data; return r; };
+      return r;
+    };
+
+    // 1. Missing headers -> 401
+    const res1 = makeRes();
+    let nextCalled = false;
+    await mw({ headers: {}, method: "GET", path: "/v1/read" }, res1, () => { nextCalled = true; });
+    assert.strictEqual(nextCalled, false);
+    assert.strictEqual(res1.statusCode, 401);
+
+    // 2. Valid signed headers -> next()
+    const ts = Date.now().toString();
+    const nonce = "req-123";
+    const msg = AgentTrustGateSDK.buildAuthMessage({
+      agentAddress: wallet.address,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/v1/read"
+    });
+    const sig = await wallet.signMessage(msg);
+    const res2 = makeRes();
+    await mw(
+      {
+        headers: {
+          "x-agent-address": wallet.address,
+          "x-agent-signature": sig,
+          "x-agent-timestamp": ts,
+          "x-agent-nonce": nonce
+        },
+        method: "GET",
+        path: "/v1/read"
+      },
+      res2,
+      () => { nextCalled = true; }
+    );
+    assert.strictEqual(nextCalled, true);
+  });
 });

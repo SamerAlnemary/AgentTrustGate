@@ -1,4 +1,4 @@
-# Security Audit & Static Analysis Report — AgentTrustGate v3.0
+# Automated Security Analysis & Invariant Verification Report — AgentTrustGate v3.0
 
 **Protocol Name:** AgentTrustGate v3.0 (Hardened Institutional Edition)  
 **Author & Lead Architect:** Samer Alnemari  
