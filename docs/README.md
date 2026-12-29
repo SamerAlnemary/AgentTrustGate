@@ -1,11 +1,21 @@
-# AgentTrustGate v3.0
+<div align="center">
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311343.svg)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate) [![npm SDK](https://shields.io/npm/v/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP](https://shields.io/npm/v/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI](https://shields.io/pypi/v/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+﻿<h1>AgentTrustGate v3.0</h1>
+
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
+[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
 `AgentTrustGate` enables websites, APIs, media endpoints, and AI micro-services to monetize and rate-limit autonomous AI agent traffic with zero backend databases, zero custody risk, and instant multi-asset settlement.
 
+[Base Mainnet](#/?id=base-mainnet) · [Live Ecosystem Service](#/?id=live-ecosystem) · [Quick Integration](#/?id=quick-integration) · [Security Audits](#/?id=security-audits) · [SDK Guardrails](#/?id=sdk-guardrails) · [Testing](#/?id=testing) · [Documentation & Citation](#/?id=documentation-citation)
+
+</div>
+
+---
+
+<a id="base-mainnet"></a>
 ## 🌐 Official Base Mainnet Deployment (Verified)
 
 | Parameter / Asset | Identifier / Contract Address | Verification & Role |
@@ -19,6 +29,27 @@
 
 [![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
 
+<a id="live-ecosystem"></a>
+## 🌐 Live Ecosystem Reference Service (Production on Base Mainnet)
+
+**AgentSafeReader** is the flagship first-party commercial Web-to-Markdown API built atop **AgentTrustGate v3.0**, demonstrating zero-database edge verification, mandatory `ERC-8004` identity gating, SHA-256 content attestation, and deterministic hourly circuit breakers against indirect prompt injection and runaway agent loops.
+
+| Parameter | Specification |
+| :--- | :--- |
+| **Service Name** | **AgentSafeReader** (Fast Web-to-Markdown API & Anti-Injection Firewall) |
+| **Live Edge Gateway** | `https://agent-safe-reader.agenttrustgate.workers.dev` |
+| **Registered Provider Wallet** | `0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A` |
+| **Settlement Model** | Multi-Asset Non-Custodial (**ETH / USDC / DAI** — `$0.15 USD/hr` base rate, 3-page free trial) |
+| **Public Interfaces & OpenAPI** | [SamerAlnemary/AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) |
+
+```bash
+# Test the live Web-to-Markdown gateway (5 free trial pages, no wallet required):
+curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://example.org"
+```
+
+---
+
+<a id="quick-integration"></a>
 ## ⚡ Quick Integration for Providers & AI Agents
 
 ### 1. Node.js / Express SDK
@@ -121,26 +152,39 @@ npx agent-trust-gate-mcp
 
 > **Multi-Framework Orchestration:** Autonomous agents built with **LangChain**, **CrewAI**, **AutoGen**, and **OpenAI Agents SDK** connect natively via zero-dependency Python adapters (`agent-trust-gate`) or the unified **MCP Server** (`agent-trust-gate-mcp`) for deterministic `HTTP 402` verification and zero-gas on-chain settlement on Base Mainnet.
 
+<a id="security-audits"></a>
+## 🛡️ Security Audits & Protocol Verification
+
+| Verification Layer | Tool / Standard | Empirical Result | Status |
+| :--- | :--- | :--- | :---: |
+| **Static Smart Contract Analysis** | Slither Security Analyzer | 0 Critical / 0 High Vulnerabilities | **PASSED** |
+| **Automated Vulnerability Audit** | SolidityScan Production Audit | **89.35 / 100** (Great Security Rating) | **PASSED** |
+| **Live Mainnet Deployment** | Base L2 (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
+| **First-Party Commercial Service** | [AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) | 6/6 OWASP, Chaos & Concurrency Gates | **PRODUCTION** |
+
+---
+
+<a id="documentation-citation"></a>
 ## 📜 Documentation, Security & Licensing
 
 | Document | File / Reference | Verification & Scope |
 | :--- | :--- | :--- |
 | **Technical Whitepaper** | [WHITEPAPER.md](WHITEPAPER.md) | Archived at CERN / Zenodo (10.5281/zenodo.25311343) |
-| **Security Audit Report** | [audits/SECURITY_AUDIT_REPORT.md](audits/SECURITY_AUDIT_REPORT.md) | Trail of Bits Slither Static Analysis (0 Crit / 0 High) |
+| **Security Audit Report** | [audits/SECURITY_AUDIT_REPORT.md](SECURITY.md) | Trail of Bits Slither Static Analysis (0 Crit / 0 High) |
 | **Terms of Service** | [TERMS.md](TERMS.md) | Non-custodial & non-refundable protocol usage terms |
 | **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
-| **Software License** | [LICENSE](LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
+| **Software License** | [LICENSE](https://https://github.com/LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
 
 ## ⚙️ Model Context Protocol (MCP) Server Implementation
 
-The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.2.0)** are maintained directly inside [mcp-server/](mcp-server/):
+The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.2.0)** are maintained directly inside [mcp-server/](https://https://github.com/mcp-server/):
 
 | Component | Repository Path | Specification |
 | :--- | :--- | :--- |
-| **Core Runtime** | [mcp-server/index.js](mcp-server/index.js) | Zero-dependency JSON-RPC 2.0 stdio server powered by ethers v6 |
-| **Package & Manifest** | [mcp-server/package.json](mcp-server/package.json) & [mcp.json](mcp-server/mcp.json) | Published on npm (agent-trust-gate-mcp) with standard MCP schema |
-| **Cloud Container** | [mcp-server/Dockerfile](mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
-| **Server Guide** | [mcp-server/README.md](mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |
+| **Core Runtime** | [mcp-server/index.js](https://https://github.com/mcp-server/index.js) | Zero-dependency JSON-RPC 2.0 stdio server powered by ethers v6 |
+| **Package & Manifest** | [mcp-server/package.json](https://https://github.com/mcp-server/package.json) & [mcp.json](https://https://github.com/mcp-server/mcp.json) | Published on npm (agent-trust-gate-mcp) with standard MCP schema |
+| **Cloud Container** | [mcp-server/Dockerfile](https://https://github.com/mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
+| **Server Guide** | [mcp-server/README.md](https://https://github.com/mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |
 
 ### 🛠️ Complete Agent Lifecycle Tools (8 Tools — 100% Non-Custodial)
 
@@ -154,6 +198,33 @@ The production source code, container runtime, and package manifests for **agent
 | **build_bind_erc8004_tx** | Tx Builder | Builds unsigned transaction payload to bind an ERC-8004 Agent NFT identity |
 | **build_register_provider_tx** | Tx Builder | Builds unsigned transaction payload to register a service provider and hourly rate |
 | **build_report_misbehavior_tx** | Tx Builder | Builds unsigned transaction payload for providers to report agent misbehavior |
+
+---
+
+<a id="sdk-guardrails"></a>
+## 🛡️ SDK Runtime Guardrails & Telemetry (v3.1)
+
+Both the **Node.js SDK** (`sdk/index.js`) and **Zero-Dependency Python SDK** (`sdk-python/agent_trust_gate`) include built-in runtime enforcement and observability layers:
+
+* **KYA-Based Capability Tiers:** Dynamically enforces spending caps and batching privileges based on live on-chain reputation (`0–40`: Read-Only, `41–70`: Capped Per-Minute Spend, `71–100`: High-Limit & Batched Execution).
+* **Unified Agent Telemetry Timeline:** Emits structured audit events binding `agentAddress`, `erc8004AgentId`, privacy-preserving `SHA-256` prompt hashes, tool chains, live USD/ETH costs, and KYA reputation deltas.
+* **Velocity Circuit Breaker (Kill-Switch):** Automatically revokes spending authorization if an agent's reputation drops sharply (default: `>= 15` points within `10` minutes).
+
+---
+
+<a id="testing"></a>
+## 🧪 Testing & Verification
+
+The protocol includes dual test suites covering smart contract settlement, fuzzing, non-custodial invariants, and SDK runtime guardrails:
+
+```bash
+# Run Hardhat contract & SDK test suites (8 tests)
+npx hardhat test
+
+# Run Foundry unit, fuzz, and invariant test suites (9 tests)
+forge install foundry-rs/forge-std --no-commit
+forge test -vv
+```
 
 ---
 
@@ -182,3 +253,8 @@ The production source code, container runtime, and package manifests for **agent
 **Samer Sultan Dubaiaan Alnemari**
 
 </div>
+
+
+
+
+
