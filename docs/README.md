@@ -39,7 +39,7 @@
 | **Service Name** | **AgentSafeReader** (Fast Web-to-Markdown API & Anti-Injection Firewall) |
 | **Live Edge Gateway** | `https://agent-safe-reader.agenttrustgate.workers.dev` |
 | **Registered Provider Wallet** | `0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A` |
-| **Settlement Model** | Multi-Asset Non-Custodial (**ETH / USDC / DAI** — `$0.15 USD/hr` base rate, 3-page free trial) |
+| **Settlement Model** | Multi-Asset Non-Custodial (**ETH / USDC / DAI** — `$0.00 USD/hr` base rate, 5-page free trial) |
 | **Public Interfaces & OpenAPI** | [SamerAlnemary/AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) |
 
 ```bash
