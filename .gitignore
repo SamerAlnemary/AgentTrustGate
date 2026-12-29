@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 .env
 coverage
 coverage.json
@@ -12,3 +12,7 @@ lab/
 assets/brand-identity.jpeg
 
 local-articles/
+
+out/
+cache/
+lib/
