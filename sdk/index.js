@@ -1,26 +1,217 @@
+const crypto = require("crypto");
+const { EventEmitter } = require("events");
 const { ethers } = require("ethers");
 
 const BUILDER_CODE = "bc_zv6ukcfq";
-const BUILDER_DATA_SUFFIX = "0x62635f7a7636756b6366710b0080218021802180218021802180218021";
+const BUILDER_DATA_SUFFIX = "0x62635f7a7636756b6366710b00802180218021802180218021802180218021";
 
 const ABI = [
   "function hasSiteAccess(address agent, address provider) external view returns (bool)",
-  "function checkAgentTier(address agent) external view returns (uint8 effectiveTier, uint8 effectiveReputation, uint64 effectiveExpiry, bool active, bool suspended, uint256 erc8004AgentId)"
+  "function checkAgentTier(address agent) external view returns (uint8 effectiveTier, uint8 effectiveReputation, uint64 effectiveExpiry, bool active, bool suspended, uint256 erc8004AgentId)",
+  "function quoteUsdInEth(uint256 usdAmount6Dec) external view returns (uint256)"
 ];
 
-class AgentTrustGateSDK {
-  constructor({ rpcUrl = "https://mainnet.base.org", contractAddress, providerAddress, cacheTtlMs = 15000 }) {
+const DEFAULT_CAPABILITY_TIERS = {
+  readOnly: {
+    name: "READ_ONLY",
+    minScore: 0,
+    maxScore: 40,
+    canSpend402: false,
+    maxSpendPerMinUsd: 0,
+    allowBatchedCalls: false
+  },
+  cappedSpend: {
+    name: "CAPPED_SPEND",
+    minScore: 41,
+    maxScore: 70,
+    canSpend402: true,
+    maxSpendPerMinUsd: 5.0,
+    allowBatchedCalls: false
+  },
+  highLimit: {
+    name: "HIGH_LIMIT_BATCHED",
+    minScore: 71,
+    maxScore: 100,
+    canSpend402: true,
+    maxSpendPerMinUsd: 50.0,
+    allowBatchedCalls: true
+  }
+};
+
+class AgentTrustGateSDK extends EventEmitter {
+  constructor({
+    rpcUrl = "https://base.org",
+    contractAddress,
+    providerAddress,
+    cacheTtlMs = 15000,
+    capabilityTiers = DEFAULT_CAPABILITY_TIERS,
+    killSwitch = { dropThreshold: 15, windowMs: 10 * 60 * 1000 }
+  }) {
+    super();
     this.provider = new ethers.JsonRpcProvider(rpcUrl);
     this.contract = new ethers.Contract(contractAddress, ABI, this.provider);
     this.providerAddress = providerAddress;
     this.cacheTtlMs = cacheTtlMs;
+    this.capabilityTiers = capabilityTiers;
+    this.killSwitchConfig = {
+      dropThreshold: killSwitch?.dropThreshold ?? 15,
+      windowMs: killSwitch?.windowMs ?? 10 * 60 * 1000
+    };
+
     this.cache = new Map();
+    this.reputationHistory = new Map();
+    this.revokedAgents = new Map();
+    this.spendWindows = new Map();
+    this.telemetryTimeline = [];
   }
 
-  async verifyAgent(agentAddress) {
+  static hashPrompt(promptText) {
+    if (!promptText) return null;
+    return "0x" + crypto.createHash("sha256").update(String(promptText)).digest("hex");
+  }
+
+  getCapabilityTier(reputationScore) {
+    const score = Number(reputationScore);
+    if (score <= this.capabilityTiers.readOnly.maxScore) {
+      return { ...this.capabilityTiers.readOnly, score };
+    }
+    if (score <= this.capabilityTiers.cappedSpend.maxScore) {
+      return { ...this.capabilityTiers.cappedSpend, score };
+    }
+    return { ...this.capabilityTiers.highLimit, score };
+  }
+
+  _trackReputationVelocity(agentAddress, currentReputation, now = Date.now()) {
+    const key = agentAddress.toLowerCase();
+    const history = this.reputationHistory.get(key) || [];
+    const cutoff = now - this.killSwitchConfig.windowMs;
+
+    const recent = history.filter((entry) => entry.timestamp >= cutoff);
+    const previousEntry = recent.length > 0 ? recent[recent.length - 1] : null;
+    const kyaDelta = previousEntry ? currentReputation - previousEntry.reputation : 0;
+
+    recent.push({ reputation: currentReputation, timestamp: now });
+    this.reputationHistory.set(key, recent);
+
+    const peakReputation = recent.reduce((max, item) => Math.max(max, item.reputation), currentReputation);
+    const totalDrop = peakReputation - currentReputation;
+
+    if (totalDrop >= this.killSwitchConfig.dropThreshold && !this.revokedAgents.has(key)) {
+      const revocationRecord = {
+        agentAddress: key,
+        reason: "VELOCITY_KILL_SWITCH_TRIGGERED",
+        peakReputation,
+        currentReputation,
+        drop: totalDrop,
+        windowMs: this.killSwitchConfig.windowMs,
+        revokedAt: now
+      };
+      this.revokedAgents.set(key, revocationRecord);
+      this.emit("kill_switch", revocationRecord);
+    }
+
+    return {
+      kyaDelta,
+      peakReputation,
+      windowDrop: totalDrop,
+      killSwitchRevoked: this.revokedAgents.has(key)
+    };
+  }
+
+  isAgentRevoked(agentAddress) {
+    return this.revokedAgents.get(agentAddress.toLowerCase()) || null;
+  }
+
+  resetKillSwitch(agentAddress) {
+    return this.revokedAgents.delete(agentAddress.toLowerCase());
+  }
+  evaluateSpendGuard(agentAddress, reputationScore, requestedSpendUsd = 0, isBatched = false, now = Date.now()) {
+    const key = agentAddress.toLowerCase();
+    const revocation = this.isAgentRevoked(key);
+    if (revocation) {
+      return { allowed: false, reason: "KILL_SWITCH_ACTIVE", revocation };
+    }
+
+    const cap = this.getCapabilityTier(reputationScore);
+    if (!cap.canSpend402 && requestedSpendUsd > 0) {
+      return { allowed: false, reason: "KYA_READ_ONLY_TIER", capability: cap };
+    }
+
+    if (isBatched && !cap.allowBatchedCalls) {
+      return { allowed: false, reason: "KYA_BATCHING_NOT_ALLOWED", capability: cap };
+    }
+
+    const windowStart = now - 60 * 1000;
+    const entries = (this.spendWindows.get(key) || []).filter((e) => e.timestamp >= windowStart);
+    const spentLastMinute = entries.reduce((sum, e) => sum + e.amountUsd, 0);
+
+    if (spentLastMinute + requestedSpendUsd > cap.maxSpendPerMinUsd) {
+      return {
+        allowed: false,
+        reason: "KYA_PER_MINUTE_SPEND_CAP_EXCEEDED",
+        capability: cap,
+        spentLastMinute,
+        requestedSpendUsd
+      };
+    }
+
+    if (requestedSpendUsd > 0) {
+      entries.push({ amountUsd: requestedSpendUsd, timestamp: now });
+      this.spendWindows.set(key, entries);
+    }
+
+    return {
+      allowed: true,
+      capability: cap,
+      remainingBudgetPerMinUsd: cap.maxSpendPerMinUsd - (spentLastMinute + requestedSpendUsd)
+    };
+  }
+
+  recordTelemetry({
+    agentAddress,
+    erc8004AgentId = "0",
+    prompt = null,
+    promptHash = null,
+    toolChain = [],
+    fiatCostUsd = 0,
+    ethQuoteWei = null,
+    kyaScore = null,
+    kyaDelta = 0,
+    action = "HTTP_402_EXECUTION",
+    metadata = {}
+  }) {
+    const event = {
+      timestamp: new Date().toISOString(),
+      agentId: agentAddress.toLowerCase(),
+      erc8004AgentId: String(erc8004AgentId),
+      promptHash: promptHash || AgentTrustGateSDK.hashPrompt(prompt),
+      toolChain: Array.isArray(toolChain) ? toolChain : [toolChain],
+      fiatCostUsd: Number(fiatCostUsd),
+      ethQuoteWei: ethQuoteWei ? String(ethQuoteWei) : null,
+      kyaScore: kyaScore !== null ? Number(kyaScore) : null,
+      kyaDelta: Number(kyaDelta),
+      action,
+      metadata
+    };
+
+    this.telemetryTimeline.push(event);
+    if (this.telemetryTimeline.length > 1000) {
+      this.telemetryTimeline.shift();
+    }
+    this.emit("telemetry", event);
+    return event;
+  }
+
+  getTelemetryTimeline(agentAddress = null) {
+    if (!agentAddress) return [...this.telemetryTimeline];
+    const target = agentAddress.toLowerCase();
+    return this.telemetryTimeline.filter((item) => item.agentId === target);
+  }
+
+  async verifyAgent(agentAddress, { bypassCache = false } = {}) {
     const key = `${agentAddress.toLowerCase()}_${this.providerAddress.toLowerCase()}`;
     const cached = this.cache.get(key);
-    if (cached && cached.expiresAt > Date.now()) {
+    if (!bypassCache && cached && cached.expiresAt > Date.now()) {
       return cached.data;
     }
 
@@ -29,39 +220,93 @@ class AgentTrustGateSDK {
       this.contract.checkAgentTier(agentAddress)
     ]);
 
+    const reputation = Number(tierInfo[1]);
+    const velocity = this._trackReputationVelocity(agentAddress, reputation);
+    const capability = this.getCapabilityTier(reputation);
+
     const result = {
-      allowed,
+      allowed: Boolean(allowed) && !velocity.killSwitchRevoked,
       tier: Number(tierInfo[0]),
-      reputation: Number(tierInfo[1]),
+      reputation,
       expiry: Number(tierInfo[2]),
       active: Boolean(tierInfo[3]),
       suspended: Boolean(tierInfo[4]),
-      erc8004AgentId: tierInfo[5].toString()
+      erc8004AgentId: tierInfo[5].toString(),
+      capability,
+      velocity
     };
 
     this.cache.set(key, { data: result, expiresAt: Date.now() + this.cacheTtlMs });
     return result;
   }
 
-  expressMiddleware() {
+  expressMiddleware({
+    estimateCostUsd = () => 0,
+    extractToolChain = (req) => [req.path],
+    isBatchedRequest = (req) => Boolean(req.headers["x-agent-batch"])
+  } = {}) {
     return async (req, res, next) => {
       const agentAddress = req.headers["x-agent-address"];
-      if (!agentAddress) return next(); // Standard human browser traffic passes freely
+      if (!agentAddress) return next();
 
       try {
         const status = await this.verifyAgent(agentAddress);
+        const requestedSpendUsd = Number(await estimateCostUsd(req)) || 0;
+        const batched = Boolean(isBatchedRequest(req));
+        const guard = this.evaluateSpendGuard(agentAddress, status.reputation, requestedSpendUsd, batched);
+
+        const promptInput = req.headers["x-prompt-hash"]
+          ? null
+          : req.body?.prompt || req.query?.prompt || null;
+
+        let ethQuoteWei = null;
+        if (requestedSpendUsd > 0) {
+          try {
+            const usd6Dec = Math.round(requestedSpendUsd * 1_000_000);
+            ethQuoteWei = (await this.contract.quoteUsdInEth(usd6Dec)).toString();
+          } catch (_) {
+            ethQuoteWei = null;
+          }
+        }
+
+        const telemetryEvent = this.recordTelemetry({
+          agentAddress,
+          erc8004AgentId: status.erc8004AgentId,
+          prompt: promptInput,
+          promptHash: req.headers["x-prompt-hash"] || null,
+          toolChain: extractToolChain(req),
+          fiatCostUsd: requestedSpendUsd,
+          ethQuoteWei,
+          kyaScore: status.reputation,
+          kyaDelta: status.velocity.kyaDelta,
+          action: guard.allowed && status.allowed && !status.suspended ? "ALLOWED" : "BLOCKED",
+          metadata: { guardReason: guard.reason || null }
+        });
+
+        if (!guard.allowed) {
+          return res.status(403).json({
+            error: "AgentTrustGate KYA Capability / Kill-Switch Guard Triggered",
+            reason: guard.reason,
+            guard,
+            telemetry: telemetryEvent
+          });
+        }
+
         if (status.allowed && !status.suspended) {
           req.agentTrust = status;
+          req.agentTelemetry = telemetryEvent;
           return next();
         }
+
         return res.status(402).json({
           error: "Payment Required: Valid AgentTrustGate pass needed",
           chainId: 8453,
           contractAddress: await this.contract.getAddress(),
           providerAddress: this.providerAddress,
-        builderCode: BUILDER_CODE,
-        builderDataSuffix: BUILDER_DATA_SUFFIX,
-          agentStatus: status
+          builderCode: BUILDER_CODE,
+          builderDataSuffix: BUILDER_DATA_SUFFIX,
+          agentStatus: status,
+          telemetry: telemetryEvent
         });
       } catch (err) {
         return res.status(500).json({ error: "AgentTrustGate verification error", details: err.message });
@@ -70,4 +315,9 @@ class AgentTrustGateSDK {
   }
 }
 
-module.exports = { AgentTrustGateSDK, BUILDER_CODE, BUILDER_DATA_SUFFIX };
+module.exports = {
+  AgentTrustGateSDK,
+  BUILDER_CODE,
+  BUILDER_DATA_SUFFIX,
+  DEFAULT_CAPABILITY_TIERS
+};
