@@ -226,6 +226,14 @@ forge install foundry-rs/forge-std --no-commit
 forge test -vv
 ```
 
+### ? Zero-Setup Sandbox & Starter Gateways
+
+* **60-Second Sandbox Mode:** Simulate HTTP 402 challenges, Chainlink ETH/USD quoting, and KYA velocity kill-switches without funding a wallet:
+  ```bash
+  npm run sandbox
+  ```
+* **Ready-to-Clone Reference Gateways:** Starter templates with HTTP 402 middleware and prompt-injection circuit breakers are available in [`templates/express-gateway`](templates/express-gateway) (Node.js) and [`templates/fastapi-gateway`](templates/fastapi-gateway) (Python).
+
 ---
 
 ## 🔬 Research & Theoretical Foundations
