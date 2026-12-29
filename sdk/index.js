@@ -44,13 +44,30 @@ class AgentTrustGateSDK extends EventEmitter {
     contractAddress,
     providerAddress,
     cacheTtlMs = 15000,
+    sandbox = false,
+    sandboxEthPriceUsd = 2500,
     capabilityTiers = DEFAULT_CAPABILITY_TIERS,
     killSwitch = { dropThreshold: 15, windowMs: 10 * 60 * 1000 }
   }) {
     super();
-    this.provider = new ethers.JsonRpcProvider(rpcUrl);
-    this.contract = new ethers.Contract(contractAddress, ABI, this.provider);
-    this.providerAddress = providerAddress;
+    this.sandbox = Boolean(sandbox);
+    this.sandboxEthPriceUsd = Number(sandboxEthPriceUsd) || 2500;
+    this.sandboxAgents = new Map();
+    this.providerAddress = providerAddress || "0x0000000000000000000000000000000000000000";
+    if (!this.sandbox) {
+      this.provider = new ethers.JsonRpcProvider(rpcUrl);
+      this.contract = new ethers.Contract(contractAddress, ABI, this.provider);
+    } else {
+      this.provider = null;
+      this.contract = {
+        getAddress: async () => contractAddress || "0x0000000000000000000000000000000000000402",
+        quoteUsdInEth: async (usd6Dec) => {
+          const usd = Number(usd6Dec) / 1_000_000;
+          const wei = BigInt(Math.round((usd / this.sandboxEthPriceUsd) * 1e18));
+          return wei;
+        }
+      };
+    }
     this.cacheTtlMs = cacheTtlMs;
     this.capabilityTiers = capabilityTiers;
     this.killSwitchConfig = {
@@ -68,6 +85,27 @@ class AgentTrustGateSDK extends EventEmitter {
   static hashPrompt(promptText) {
     if (!promptText) return null;
     return "0x" + crypto.createHash("sha256").update(String(promptText)).digest("hex");
+  }
+
+  setSandboxAgent(agentAddress, profile = {}) {
+    const key = agentAddress.toLowerCase();
+    const existing = this.sandboxAgents.get(key) || {
+      allowed: true,
+      tier: 2,
+      reputation: 85,
+      expiry: Math.floor(Date.now() / 1000) + 86400,
+      active: true,
+      suspended: false,
+      erc8004AgentId: "101"
+    };
+    const updated = { ...existing, ...profile };
+    this.sandboxAgents.set(key, updated);
+    this.cache.clear();
+    return updated;
+  }
+
+  setSandboxEthPrice(usdPrice) {
+    this.sandboxEthPriceUsd = Number(usdPrice);
   }
 
   getCapabilityTier(reputationScore) {
@@ -215,10 +253,25 @@ class AgentTrustGateSDK extends EventEmitter {
       return cached.data;
     }
 
-    const [allowed, tierInfo] = await Promise.all([
-      this.contract.hasSiteAccess(agentAddress, this.providerAddress),
-      this.contract.checkAgentTier(agentAddress)
-    ]);
+    let allowed, tierInfo;
+    if (this.sandbox) {
+      const mock = this.sandboxAgents.get(agentAddress.toLowerCase()) || {
+        allowed: false,
+        tier: 0,
+        reputation: 50,
+        expiry: 0,
+        active: false,
+        suspended: false,
+        erc8004AgentId: "0"
+      };
+      allowed = mock.allowed;
+      tierInfo = [mock.tier, mock.reputation, mock.expiry, mock.active, mock.suspended, mock.erc8004AgentId];
+    } else {
+      [allowed, tierInfo] = await Promise.all([
+        this.contract.hasSiteAccess(agentAddress, this.providerAddress),
+        this.contract.checkAgentTier(agentAddress)
+      ]);
+    }
 
     const reputation = Number(tierInfo[1]);
     const velocity = this._trackReputationVelocity(agentAddress, reputation);

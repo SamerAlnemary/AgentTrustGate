@@ -1,0 +1,42 @@
+const express = require("express");
+const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
+
+const app = express();
+app.use(express.json());
+
+const trustGate = new AgentTrustGateSDK({
+  rpcUrl: process.env.BASE_RPC_URL || "https://base.org",
+  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  providerAddress: process.env.PROVIDER_ADDRESS || "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A",
+  sandbox: process.env.SANDBOX === "true"
+});
+
+// Prompt-injection circuit breaker
+function sanitizeContent(text) {
+  const patterns = [/ignore\s+previous\s+instructions/i, /system\s+prompt/i, /override\s+protocol/i];
+  const flagged = patterns.some((rx) => rx.test(text));
+  return { safe: !flagged, cleaned: flagged ? "[REDACTED_INJECTION_ATTEMPT]" : text };
+}
+
+app.get("/health", (_req, res) => res.json({ status: "online", protocol: "AgentTrustGate v3.1" }));
+
+app.get(
+  "/v1/read",
+  trustGate.expressMiddleware({ estimateCostUsd: () => 0.05 }),
+  (req, res) => {
+    const targetUrl = req.query.url || "https://example.org";
+    const check = sanitizeContent(`Sample clean markdown extracted from ${targetUrl}`);
+    if (!check.safe) {
+      return res.status(422).json({ error: "Prompt injection pattern blocked" });
+    }
+    res.json({
+      url: targetUrl,
+      markdown: check.cleaned,
+      agentTrust: req.agentTrust || { mode: "public" },
+      telemetry: req.agentTelemetry || null
+    });
+  }
+);
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`AgentTrustGate Express Gateway listening on port ${port}`));

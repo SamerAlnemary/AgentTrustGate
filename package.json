@@ -4,7 +4,8 @@
   "description": "Autonomous, non-custodial on-chain AI agent identity, dynamic reputation, and HTTP 402 multi-asset access protocol on Base.",
   "main": "index.js",
   "scripts": {
-    "test": "npx hardhat test"
+    "test": "npx hardhat test",
+    "sandbox": "node scripts/sandbox-demo.cjs"
   },
   "repository": {
     "type": "git",
