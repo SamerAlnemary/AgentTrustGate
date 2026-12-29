@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 ﻿<h1>AgentTrustGate v3.0</h1>
 
@@ -195,6 +195,30 @@ The production source code, container runtime, and package manifests for **agent
 
 ---
 
+## 🛡️ SDK Runtime Guardrails & Telemetry (v3.1)
+
+Both the **Node.js SDK** (sdk/index.js) and **Zero-Dependency Python SDK** (sdk-python/agent_trust_gate) include built-in runtime enforcement and observability layers:
+
+* **KYA-Based Capability Tiers:** Dynamically enforces spending caps and batching privileges based on live on-chain reputation ( –40: Read-Only, 41–70: Capped Per-Minute Spend, 71–100: High-Limit & Batched Execution).
+* **Unified Agent Telemetry Timeline:** Emits structured audit events binding gentAddress, erc8004AgentId, privacy-preserving SHA-256 prompt hashes, tool chains, live USD/ETH costs, and KYA reputation deltas.
+* **Velocity Circuit Breaker (Kill-Switch):** Automatically revokes spending authorization if an agent's reputation drops sharply (default: >= 15 points within 10 minutes).
+
+---
+
+## 🧪 Testing & Verification
+
+The protocol includes dual test suites covering smart contract settlement, fuzzing, non-custodial invariants, and SDK runtime guardrails:
+
+```bash
+# Run Hardhat contract & SDK test suites (8 tests)
+npx hardhat test
+
+# Run Foundry unit, fuzz, and invariant test suites (9 tests)
+forge install foundry-rs/forge-std --no-commit
+forge test -vv
+```
+
+---
 ## 🔬 Research & Theoretical Foundations
 
 | Domain | Publication Title | Archive & Identifier |
