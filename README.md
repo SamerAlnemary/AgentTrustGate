@@ -164,8 +164,7 @@ npx agent-trust-gate-mcp
 
 | Document | File / Reference | Verification & Scope |
 | :--- | :--- | :--- |
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+| **Technical Whitepaper** | [WHITEPAPER.md](WHITEPAPER.md) | Archived at CERN / Zenodo (10.5281/zenodo.25311343) |
 | **Security Audit Report** | [audits/SECURITY_AUDIT_REPORT.md](audits/SECURITY_AUDIT_REPORT.md) | Trail of Bits Slither Static Analysis (0 Crit / 0 High) |
 | **Terms of Service** | [TERMS.md](TERMS.md) | Non-custodial & non-refundable protocol usage terms |
 | **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
@@ -226,8 +225,7 @@ forge test -vv
 
 | Domain | Publication Title | Archive & Identifier |
 | :--- | :--- | :--- |
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+| **Technical Whitepaper** | [WHITEPAPER.md](WHITEPAPER.md) | Archived at CERN / Zenodo (10.5281/zenodo.25311343) |
 | **Distributed Systems & Web3 Security** | *Autonomous Multi-chain Swarm Orchestration Engine: Cryptographic Bytecode Evasion, Low-latency State Manipulation & Distributed Mitigation Frameworks* | [![SSRN Pre-print](https://shields.io/badge/SSRN-Abstract%207693207-0052FF)](https://ssrn.com/abstract=7693207) |
 
 ---
