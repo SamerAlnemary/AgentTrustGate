@@ -175,6 +175,46 @@ npx agent-trust-gate-mcp
 | **Privacy Policy** | [PRIVACY.md](PRIVACY.md) | Zero-database, zero-PII on-chain verification policy |
 | **Software License** | [LICENSE](https://https://github.com/LICENSE) | Hybrid BSL-1.1 / MIT Open-Source License |
 
+### EIP-191 Wallet Signature Specification (`verifySignedRequest` / `expressMiddleware`)
+
+Every authenticated HTTP request from an AI agent wallet must include four headers (`X-Agent-Address`, `X-Agent-Signature`, `X-Agent-Timestamp`, and a mandatory single-use `X-Agent-Nonce`) signing the exact newline-delimited EIP-191 message bound to `ChainId` (`8453`) and the service `Provider` address:
+
+```text
+AgentTrustGate Auth
+ChainId: 8453
+Provider: <lowercase_provider_address>
+Agent: <lowercase_agent_address>
+Timestamp: <unix_timestamp_ms>
+Nonce: <unique_random_nonce>
+Method: <HTTP_METHOD>
+Path: <REQUEST_PATH>
+```
+
+#### Complete Node.js Signing Example (`ethers` v6)
+```javascript
+import crypto from "node:crypto";
+import { ethers } from "ethers";
+import { AgentTrustGateSDK } from "agent-trust-gate-sdk";
+
+const wallet = new ethers.Wallet(process.env.AGENT_PRIVATE_KEY);
+const providerAddress = "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A";
+const timestamp = Date.now().toString();
+const nonce = crypto.randomUUID();
+
+const message = AgentTrustGateSDK.buildAuthMessage({
+  agentAddress: wallet.address,
+  providerAddress,
+  chainId: 8453,
+  timestamp,
+  nonce,
+  method: "GET",
+  path: "/v1/read"
+});
+
+const signature = await wallet.signMessage(message);
+// Send headers: X-Agent-Address, X-Agent-Signature, X-Agent-Timestamp, X-Agent-Nonce
+```
+
 ## ⚙️ Model Context Protocol (MCP) Server Implementation
 
 The production source code, container runtime, and package manifests for **agent-trust-gate-mcp (v1.2.0)** are maintained directly inside [mcp-server/](https://https://github.com/mcp-server/):
