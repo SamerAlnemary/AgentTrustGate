@@ -187,7 +187,7 @@ Agent: <lowercase_agent_address>
 Timestamp: <unix_timestamp_ms>
 Nonce: <unique_random_nonce>
 Method: <HTTP_METHOD>
-Path: <REQUEST_PATH>
+Path: <REQUEST_PATHNAME_WITHOUT_QUERY_STRING>
 ```
 
 #### Complete Node.js Signing Example (`ethers` v6)
