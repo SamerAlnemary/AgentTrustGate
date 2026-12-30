@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json());
 
 const trustGate = new AgentTrustGateSDK({
-  rpcUrl: process.env.BASE_RPC_URL || "https://base.org",
+  rpcUrl: process.env.BASE_RPC_URL || "https://mainnet.base.org",
   contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
   providerAddress: process.env.PROVIDER_ADDRESS || "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A",
   sandbox: process.env.SANDBOX === "true"

@@ -181,7 +181,7 @@ The production source code, container runtime, and package manifests for **agent
 
 | Component | Repository Path | Specification |
 | :--- | :--- | :--- |
-| **Core Runtime** | [mcp-server/index.js](https://https://github.com/mcp-server/index.js) | 3 read-only MCP verification tools over JSON-RPC 2.0 stdio powered by ethers v6 |
+| **Core Runtime** | [mcp-server/index.js](https://https://github.com/mcp-server/index.js) | 10 MCP tools (4 read-only verification queries & 6 unsigned non-custodial transaction builders) over JSON-RPC 2.0 stdio powered by ethers v6 |
 | **Package & Manifest** | [mcp-server/package.json](https://https://github.com/mcp-server/package.json) & [mcp.json](https://https://github.com/mcp-server/mcp.json) | Published on npm (agent-trust-gate-mcp) with standard MCP schema |
 | **Cloud Container** | [mcp-server/Dockerfile](https://https://github.com/mcp-server/Dockerfile) | Alpine Node 20 non-root container verified on Glama (A A B) |
 | **Server Guide** | [mcp-server/README.md](https://https://github.com/mcp-server/README.md) | Client configuration for Claude Desktop, Cursor, and Windsurf |

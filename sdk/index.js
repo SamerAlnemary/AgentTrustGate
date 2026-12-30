@@ -294,25 +294,37 @@ class AgentTrustGateSDK extends EventEmitter {
     return result;
   }
 
-  static buildAuthMessage({ agentAddress, timestamp, nonce = "", method = "GET", path = "/" }) {
+  static buildAuthMessage({
+    agentAddress,
+    providerAddress = "0x0000000000000000000000000000000000000000",
+    chainId = 8453,
+    timestamp,
+    nonce,
+    method = "GET",
+    path = "/",
+  }) {
     return [
       "AgentTrustGate Auth",
-      `Agent: ${agentAddress.toLowerCase()}`,
+      `ChainId: ${Number(chainId)}`,
+      `Provider: ${String(providerAddress).toLowerCase()}`,
+      `Agent: ${String(agentAddress).toLowerCase()}`,
       `Timestamp: ${String(timestamp)}`,
-      `Nonce: ${String(nonce)}`,
+      `Nonce: ${String(nonce).trim()}`,
       `Method: ${String(method).toUpperCase()}`,
-      `Path: ${String(path)}`
+      `Path: ${String(path)}`,
     ].join("\n");
   }
 
   verifySignedRequest({
     agentAddress,
+    providerAddress = this.providerAddress,
+    chainId = this.chainId || 8453,
     signature,
     timestamp,
-    nonce = "",
+    nonce,
     method = "GET",
     path = "/",
-    maxAgeMs = 5 * 60 * 1000
+    maxAgeMs = 5 * 60 * 1000,
   }) {
     if (!agentAddress || !ethers.isAddress(agentAddress)) {
       return { valid: false, reason: "INVALID_OR_MISSING_AGENT_ADDRESS" };
@@ -320,23 +332,31 @@ class AgentTrustGateSDK extends EventEmitter {
     if (!signature || !timestamp) {
       return { valid: false, reason: "MISSING_SIGNATURE_OR_TIMESTAMP" };
     }
+    const cleanNonce = nonce !== null && nonce !== undefined ? String(nonce).trim() : "";
+    if (!cleanNonce) {
+      return { valid: false, reason: "MISSING_NONCE" };
+    }
+
     const tsMs = Number(timestamp) > 1e12 ? Number(timestamp) : Number(timestamp) * 1000;
     const now = Date.now();
     if (!Number.isFinite(tsMs) || Math.abs(now - tsMs) > maxAgeMs) {
       return { valid: false, reason: "EXPIRED_OR_INVALID_TIMESTAMP" };
     }
 
-    const replayKey = `${agentAddress.toLowerCase()}_${timestamp}_${nonce}_${signature.slice(0, 20)}`;
+    // Case-insensitive replay protection keyed strictly on (agentAddress, nonce)
+    const replayKey = `${agentAddress.toLowerCase()}:${cleanNonce}`;
     if (this.usedAuthNonces.has(replayKey)) {
       return { valid: false, reason: "REPLAY_DETECTED" };
     }
 
     const message = AgentTrustGateSDK.buildAuthMessage({
       agentAddress,
+      providerAddress,
+      chainId,
       timestamp,
-      nonce,
+      nonce: cleanNonce,
       method,
-      path
+      path,
     });
 
     let recovered;

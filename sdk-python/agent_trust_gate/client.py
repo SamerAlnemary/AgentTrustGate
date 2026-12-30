@@ -275,12 +275,22 @@ class AgentTrustGateClient:
         return status
 
     @staticmethod
-    def build_auth_message(agent_address: str, timestamp: str, nonce: str = "", method: str = "GET", path: str = "/") -> str:
+    def build_auth_message(
+        agent_address: str,
+        timestamp: str,
+        nonce: str,
+        method: str = "GET",
+        path: str = "/",
+        provider_address: str = "0x0000000000000000000000000000000000000000",
+        chain_id: int = 8453,
+    ) -> str:
         return "\n".join([
             "AgentTrustGate Auth",
+            f"ChainId: {int(chain_id)}",
+            f"Provider: {provider_address.lower()}",
             f"Agent: {agent_address.lower()}",
             f"Timestamp: {timestamp}",
-            f"Nonce: {nonce}",
+            f"Nonce: {str(nonce).strip()}",
             f"Method: {method.upper()}",
             f"Path: {path}",
         ])
@@ -290,15 +300,21 @@ class AgentTrustGateClient:
         agent_address: str,
         signature: str,
         timestamp: str,
-        nonce: str = "",
+        nonce: str,
         method: str = "GET",
         path: str = "/",
+        provider_address: Optional[str] = None,
+        chain_id: int = 8453,
         max_age_sec: int = 300,
     ) -> dict:
         if not agent_address or not agent_address.startswith("0x") or len(agent_address) != 42:
             return {"valid": False, "reason": "INVALID_OR_MISSING_AGENT_ADDRESS"}
         if not signature or not timestamp:
             return {"valid": False, "reason": "MISSING_SIGNATURE_OR_TIMESTAMP"}
+        clean_nonce = str(nonce).strip() if nonce is not None else ""
+        if not clean_nonce:
+            return {"valid": False, "reason": "MISSING_NONCE"}
+
         try:
             ts_val = float(timestamp)
             ts_sec = ts_val / 1000.0 if ts_val > 1e12 else ts_val
@@ -309,7 +325,8 @@ class AgentTrustGateClient:
         if abs(now - ts_sec) > max_age_sec:
             return {"valid": False, "reason": "EXPIRED_TIMESTAMP"}
 
-        replay_key = f"{agent_address.lower()}_{timestamp}_{nonce}_{signature[:20]}"
+        # Case-insensitive replay protection keyed strictly on (agent_address, nonce)
+        replay_key = f"{agent_address.lower()}:{clean_nonce}"
         if replay_key in self._used_auth_nonces:
             return {"valid": False, "reason": "REPLAY_DETECTED"}
 
@@ -319,7 +336,16 @@ class AgentTrustGateClient:
         except ImportError:
             return {"valid": False, "reason": "ETH_ACCOUNT_NOT_INSTALLED"}
 
-        message = self.build_auth_message(agent_address, str(timestamp), nonce, method, path)
+        bound_provider = provider_address if provider_address is not None else self.provider_address
+        message = self.build_auth_message(
+            agent_address=agent_address,
+            timestamp=str(timestamp),
+            nonce=clean_nonce,
+            method=method,
+            path=path,
+            provider_address=bound_provider,
+            chain_id=chain_id,
+        )
         try:
             recovered = Account.recover_message(encode_defunct(text=message), signature=signature)
         except Exception:

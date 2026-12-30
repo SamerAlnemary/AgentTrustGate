@@ -46,6 +46,8 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
     const nonce = "nonce-001";
     const msg = AgentTrustGateSDK.buildAuthMessage({
       agentAddress: wallet.address,
+      providerAddress: sdk.providerAddress || "0x0000000000000000000000000000000000000000",
+      chainId: sdk.chainId || 8453,
       timestamp: ts,
       nonce,
       method: "GET",
@@ -77,7 +79,7 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
 
     const replay = sdk.verifySignedRequest({
       agentAddress: wallet.address,
-      signature: validSig,
+      signature: validSig.toUpperCase(),
       timestamp: ts,
       nonce,
       method: "GET",
@@ -85,6 +87,17 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
     });
     assert.strictEqual(replay.valid, false);
     assert.strictEqual(replay.reason, "REPLAY_DETECTED");
+
+    const missingNonce = sdk.verifySignedRequest({
+      agentAddress: wallet.address,
+      signature: validSig,
+      timestamp: ts,
+      nonce: "",
+      method: "GET",
+      path: "/v1/read"
+    });
+    assert.strictEqual(missingNonce.valid, false);
+    assert.strictEqual(missingNonce.reason, "MISSING_NONCE");
   });
 
   it("enforces fail-closed 401 in expressMiddleware when headers or signatures are missing", async function () {
@@ -114,6 +127,8 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
     const nonce = "req-123";
     const msg = AgentTrustGateSDK.buildAuthMessage({
       agentAddress: wallet.address,
+      providerAddress: sbSdk.providerAddress || "0x0000000000000000000000000000000000000000",
+      chainId: sdk.chainId || 8453,
       timestamp: ts,
       nonce,
       method: "GET",
