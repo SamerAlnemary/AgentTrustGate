@@ -152,4 +152,50 @@ describe("AgentTrustGate SDK - KYA Capability Tiers, Telemetry & Kill-Switch", f
     );
     assert.strictEqual(nextCalled, true);
   });
+
+  it("supports mounted Express sub-paths (originalUrl) and strips query strings from Path", async function () {
+    const sbSdk = new AgentTrustGateSDK({ sandbox: true });
+    const wallet = ethers.Wallet.createRandom();
+    const ts = Date.now().toString();
+    const nonce = "mount-subpath-nonce-1";
+
+    // Client signs the full pathname "/api/data" (without ?url=...)
+    const msg = AgentTrustGateSDK.buildAuthMessage({
+      agentAddress: wallet.address,
+      providerAddress: sbSdk.providerAddress || "0x0000000000000000000000000000000000000000",
+      chainId: sbSdk.chainId || 8453,
+      timestamp: ts,
+      nonce,
+      method: "GET",
+      path: "/api/data",
+    });
+    const sig = await wallet.signMessage(msg);
+
+    // Express mounted at app.use("/api/data", middleware) sets req.path = "/" and req.originalUrl = "/api/data?url=https://example.com"
+    const req = {
+      method: "GET",
+      path: "/",
+      originalUrl: "/api/data?url=https://example.com",
+      headers: {
+        "x-agent-address": wallet.address,
+        "x-agent-signature": sig,
+        "x-agent-timestamp": ts,
+        "x-agent-nonce": nonce,
+      },
+    };
+    const res = {
+      statusCode: 200,
+      body: null,
+      status(code) { this.statusCode = code; return this; },
+      json(payload) { this.body = payload; return this; },
+    };
+
+    let nextCalled = false;
+    const mw = sbSdk.expressMiddleware({ requireTier: 0 });
+    await mw(req, res, () => { nextCalled = true; });
+
+    // Signature verification passed on mounted sub-path + query string (proceeded past 401 to 402 tier check)
+    assert.strictEqual(res.statusCode, 402);
+    assert.notStrictEqual(res.statusCode, 401);
+  });
 });

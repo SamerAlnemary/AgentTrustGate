@@ -405,7 +405,7 @@ class AgentTrustGateSDK extends EventEmitter {
           timestamp: req.headers["x-agent-timestamp"],
           nonce: req.headers["x-agent-nonce"] || "",
           method: req.method,
-          path: req.path || (req.originalUrl ? req.originalUrl.split("?")[0] : "/"),
+          path: (req.originalUrl || req.path || "/").split("?")[0],
           maxAgeMs: maxSignatureAgeMs
         });
         if (!auth.valid) {
