@@ -306,3 +306,13 @@ forge test -vv
 
 
 
+
+---
+
+## Verified Base Mainnet End-to-End Proof
+
+- **Test Agent Wallet:** `0x409a196Ca2B1b4db77973A58A5aA4626E1b99bD6`
+- **ERC-8004 Identity Mint (ID #1244484):** [View on BaseScan](https://basescan.org/tx/0x25005fa463e59a94487119a08380d231434c82d616a70b6a8ebb98cf14820090)
+- **USDC Approval (.00):** [View on BaseScan](https://basescan.org/tx/0x89e2cf76f05d54434e8f5a73f588b054525ecb3fc45742801e84cc3f8b25fc998)
+- **Hourly Access Pass Settlement (.00 USDC):** [View on BaseScan](https://basescan.org/tx/0x8ab4ef9a525793a97c5c85c797da88be783b2930d793ce569337bb491d9efef1)
+- **Authenticated `GET /read` Result:** `HTTP 200 OK` | `X-Agent-Safety: Hidden-Layer-Sanitized`
