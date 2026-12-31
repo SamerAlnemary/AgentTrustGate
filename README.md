@@ -3,7 +3,7 @@
 ﻿<h1>AgentTrustGate v3.0</h1>
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
