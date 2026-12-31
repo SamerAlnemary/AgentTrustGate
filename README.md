@@ -3,7 +3,7 @@
 ﻿<h1>AgentTrustGate v3.0</h1>
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dt/agenttrustgate?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+[![npm SDK Downloads](https://img.shields.io/npm/dw/agenttrustgate?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
@@ -313,6 +313,6 @@ forge test -vv
 
 - **Test Agent Wallet:** `0x409a196Ca2B1b4db77973A58A5aA4626E1b99bD6`
 - **ERC-8004 Identity Mint (ID #1244484):** [View on BaseScan](https://basescan.org/tx/0x25005fa463e59a94487119a08380d231434c82d616a70b6a8ebb98cf14820090)
-- **USDC Approval (.00):** [View on BaseScan](https://basescan.org/tx/0xf75ef7f4bb371a3a9fe7108bac8d73c6c0c57045e647e46d78bc19b42ad0aff5)
+- **USDC Approval ($1.00):** [View on BaseScan](https://basescan.org/tx/0xf75ef7f4bb371a3a9fe7108bac8d73c6c0c57045e647e46d78bc19b42ad0aff5)
 - **Hourly Access Pass Settlement ($1.00 USDC):** [View on BaseScan](https://basescan.org/tx/0xe282630fdd7a0bb6cce9f1e63332fdb3e584b5d1d5124a8f6404502dc099fc1f)
 - **Authenticated `GET /read` Result:** `HTTP 200 OK` | `X-Agent-Safety: Hidden-Layer-Sanitized`
