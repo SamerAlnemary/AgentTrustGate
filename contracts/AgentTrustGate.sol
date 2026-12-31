@@ -49,6 +49,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
     error UnsupportedStablecoin();
     error InsufficientEthSent();
     error InvalidTierSelection();
+error CannotDowngradeActiveTier();
     error InvalidPlatinumCycle();
     error NotActivePlatinumMaster();
     error ExceedsFleetSeatLimit();
@@ -90,6 +91,8 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         bool termsAccepted;
         uint256 erc8004AgentId;
         address fleetMaster;
+        uint256 lastPaidUsd;
+        uint64 lastDuration;
     }
 
     struct ProviderProfile {
@@ -186,6 +189,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
     mapping(address => mapping(address => uint256)) public lastReportTime;
     mapping(address => uint256[]) private agentReportTimestamps;
+    mapping(address => address[]) private agentReportProviders;
     mapping(address => mapping(address => uint256)) private providerReportCycle;
     /// @notice Protocol configuration or state storage variable.
     mapping(address => uint256) public agentReportCycle;
@@ -331,7 +335,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(msg.sender, targetTier, cycle, acceptTerms);
 
         uint256 tokenPrice = _scaleUsdToToken(usdPrice, stablecoinDecimals[stablecoin]);
-        IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
+        if (tokenPrice > 0) IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
 
         emit TierPurchased(msg.sender, targetTier, cycle, stablecoin, tokenPrice, newExpiry, newRep);
     }
@@ -349,7 +353,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         if (msg.value < ethRequired) revert InsufficientEthSent();
 
         uint256 refund = msg.value - ethRequired;
-        payable(treasury).sendValue(ethRequired);
+        if (ethRequired > 0) payable(treasury).sendValue(ethRequired);
 
         if (refund > 0) {
             payable(msg.sender).sendValue(refund);
@@ -414,7 +418,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         (uint256 usdPrice, uint64 newExpiry, uint8 newRep) = _prepareAndActivateTier(beneficiaryAgent, targetTier, cycle, acceptTerms);
 
         uint256 tokenPrice = _scaleUsdToToken(usdPrice, stablecoinDecimals[stablecoin]);
-        IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
+        if (tokenPrice > 0) IERC20(stablecoin).safeTransferFrom(msg.sender, treasury, tokenPrice);
 
         emit TierPurchased(beneficiaryAgent, targetTier, cycle, stablecoin, tokenPrice, newExpiry, newRep);
     }
@@ -432,7 +436,7 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         if (msg.value < ethRequired) revert InsufficientEthSent();
 
         uint256 refund = msg.value - ethRequired;
-        payable(treasury).sendValue(ethRequired);
+        if (ethRequired > 0) payable(treasury).sendValue(ethRequired);
         if (refund > 0) payable(msg.sender).sendValue(refund);
 
         emit TierPurchased(beneficiaryAgent, targetTier, cycle, address(0), ethRequired, newExpiry, newRep);
@@ -491,13 +495,31 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         profile.reputation = profile.reputation > 10 ? profile.reputation - 10 : 0;
 
         uint256[] storage timestamps = agentReportTimestamps[agent];
+        address[] storage reporters = agentReportProviders[agent];
         timestamps.push(block.timestamp);
+        reporters.push(msg.sender);
 
-        uint256 recentCount = 0;
+        address[] memory uniqueReporters = new address[](SUSPENSION_THRESHOLD);
+        uint256 uniqueCount = 0;
         uint256 len = timestamps.length;
         for (uint256 i = len; i > 0; ) {
             if (block.timestamp - timestamps[i - 1] <= REPORT_WINDOW) {
-                unchecked { ++recentCount; }
+                address rep = reporters[i - 1];
+                bool seen = false;
+                for (uint256 k = 0; k < uniqueCount; ) {
+                    if (uniqueReporters[k] == rep) {
+                        seen = true;
+                        break;
+                    }
+                    unchecked { ++k; }
+                }
+                if (!seen) {
+                    uniqueReporters[uniqueCount] = rep;
+                    unchecked { ++uniqueCount; }
+                    if (uniqueCount >= SUSPENSION_THRESHOLD) {
+                        break;
+                    }
+                }
             } else {
                 break;
             }
@@ -506,14 +528,11 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
         emit MisbehaviorReported(msg.sender, agent, severity, profile.reputation);
 
-        if (recentCount >= SUSPENSION_THRESHOLD) {
+        if (uniqueCount >= SUSPENSION_THRESHOLD) {
             profile.suspended = true;
             profile.tier = Tier.None;
-            profile.expiry = 0;
-            profile.streak = 0;
-            profile.reputation = 0;
             delete agentReportTimestamps[agent];
-            agentReportCycle[agent] = currentCycle + 1;
+            delete agentReportProviders[agent];
             emit AgentSuspended(agent, block.timestamp);
         }
     }
@@ -604,6 +623,11 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
         _enforceTerms(profile, msg.sender, acceptTerms);
 
         _applyLazyDecay(profile);
+        bool hasActiveSub = profile.expiry > uint64(block.timestamp) && profile.tier != Tier.None;
+        if (hasActiveSub && targetTier < profile.tier) {
+            revert CannotDowngradeActiveTier();
+        }
+
         usdPrice = _calculateTierPrice(profile, targetTier, cycle);
         uint64 duration = _cycleDuration(cycle);
 
@@ -613,8 +637,33 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
 
         _updateReputationOnRenewal(profile, cycle);
 
-        uint64 baseTime = profile.expiry > uint64(block.timestamp) ? profile.expiry : uint64(block.timestamp);
-        profile.expiry = baseTime + duration;
+        uint64 nowTs = uint64(block.timestamp);
+        if (hasActiveSub && targetTier > profile.tier) {
+            // Upgrading to a higher tier starts the new tier cycle immediately with prorated credit applied
+            uint256 baseFullPrice = usdPrice;
+            if (profile.lastDuration > 0 && profile.lastPaidUsd > 0) {
+                uint256 remSec = uint256(profile.expiry - nowTs);
+                uint256 credit = (profile.lastPaidUsd * remSec) / uint256(profile.lastDuration);
+                baseFullPrice = usdPrice + credit;
+            }
+            profile.expiry = nowTs + duration;
+            profile.lastPaidUsd = baseFullPrice;
+            profile.lastDuration = duration;
+        } else if (hasActiveSub) {
+            // Extending same tier accumulates remaining value across the extended window
+            uint256 remCredit = 0;
+            if (profile.lastDuration > 0 && profile.lastPaidUsd > 0) {
+                uint256 remSec = uint256(profile.expiry - nowTs);
+                remCredit = (profile.lastPaidUsd * remSec) / uint256(profile.lastDuration);
+            }
+            profile.expiry = profile.expiry + duration;
+            profile.lastPaidUsd = remCredit + usdPrice;
+            profile.lastDuration = profile.expiry - nowTs;
+        } else {
+            profile.expiry = nowTs + duration;
+            profile.lastPaidUsd = usdPrice;
+            profile.lastDuration = duration;
+        }
         profile.tier = targetTier;
 
         if (targetTier == Tier.Platinum) {
@@ -647,26 +696,36 @@ contract AgentTrustGate is Ownable2Step, Pausable, ReentrancyGuard {
     /// @notice Executes protocol state transition or read-only query.
 
     function _calculateTierPrice(AgentProfile memory profile, Tier targetTier, BillingCycle cycle) internal view returns (uint256) {
+        uint256 basePrice;
         if (targetTier == Tier.Silver) {
             if (cycle == BillingCycle.Monthly) {
-                return profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
+                basePrice = profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
                     ? (silverMonthlyPrice * (BPS_DENOMINATOR - silverPromoDiscountBps)) / BPS_DENOMINATOR
                     : silverMonthlyPrice;
+            } else {
+                basePrice = cycle == BillingCycle.Quarterly ? silverQuarterlyPrice : silverAnnualPrice;
             }
-            return cycle == BillingCycle.Quarterly ? silverQuarterlyPrice : silverAnnualPrice;
-        }
-        if (targetTier == Tier.Gold) {
+        } else if (targetTier == Tier.Gold) {
             if (cycle == BillingCycle.Monthly) {
-                return profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
+                basePrice = profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
                     ? (goldMonthlyPrice * (BPS_DENOMINATOR - goldPromoDiscountBps)) / BPS_DENOMINATOR
                     : goldMonthlyPrice;
+            } else {
+                basePrice = cycle == BillingCycle.Quarterly ? goldQuarterlyPrice : goldAnnualPrice;
             }
-            return cycle == BillingCycle.Quarterly ? goldQuarterlyPrice : goldAnnualPrice;
+        } else if (targetTier == Tier.Platinum) {
+            basePrice = cycle == BillingCycle.Monthly ? platinumMonthlyPrice : platinumAnnualPrice;
+        } else {
+            revert InvalidTierSelection();
         }
-        if (targetTier == Tier.Platinum) {
-            return cycle == BillingCycle.Monthly ? platinumMonthlyPrice : platinumAnnualPrice;
+
+        uint64 nowTs = uint64(block.timestamp);
+        if (profile.expiry > nowTs && profile.tier != Tier.None && targetTier > profile.tier && profile.lastDuration > 0 && profile.lastPaidUsd > 0) {
+            uint256 remainingSeconds = uint256(profile.expiry - nowTs);
+            uint256 proratedCredit = (profile.lastPaidUsd * remainingSeconds) / uint256(profile.lastDuration);
+            return proratedCredit >= basePrice ? 0 : (basePrice - proratedCredit);
         }
-        revert InvalidTierSelection();
+        return basePrice;
     }
 
     /// @notice Executes protocol state transition or read-only query.
