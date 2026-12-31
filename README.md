@@ -313,6 +313,8 @@ forge test -vv
 
 - **Test Agent Wallet:** `0x409a196Ca2B1b4db77973A58A5aA4626E1b99bD6`
 - **ERC-8004 Identity Mint (ID #1244484):** [View on BaseScan](https://basescan.org/tx/0x25005fa463e59a94487119a08380d231434c82d616a70b6a8ebb98cf14820090)
-- **USDC Approval ($1.00):** [View on BaseScan](https://basescan.org/tx/0xf75ef7f4bb371a3a9fe7108bac8d73c6c0c57045e647e46d78bc19b42ad0aff5)
-- **Hourly Access Pass Settlement ($1.00 USDC):** [View on BaseScan](https://basescan.org/tx/0xe282630fdd7a0bb6cce9f1e63332fdb3e584b5d1d5124a8f6404502dc099fc1f)
+- **USDC Approval ($1.00):** [View on BaseScan](https://basescan.org/tx/0xe00beb1326d0ab177fd692570eb04173c7c11c3a3f25743253dd092e1598c0c1)
+- **Hourly Access Pass Settlement ($1.00 USDC):** [View on BaseScan](https://basescan.org/tx/0x039bc9e96c2c4d34f40305bc90d087711ce462f0fbe937e911faa2e168dbd055)
 - **Authenticated `GET /read` Result:** `HTTP 200 OK` | `X-Agent-Safety: Hidden-Layer-Sanitized`
+
+> **Availability:** Pay-per-hour access passes are currently live on Base Mainnet. Long-term subscription tiers will be rolled out in an upcoming release.

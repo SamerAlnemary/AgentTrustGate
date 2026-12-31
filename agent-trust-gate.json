@@ -1,6 +1,6 @@
 {
   "name": "AgentTrustGate",
-  "version": "3.0.0",
+  "version": "3.0.2",
   "author": "Samer Sultan Dubaiaan Alnemari",
   "repository": "https://github.com/SamerAlnemary/AgentTrustGate",
   "documentation": "https://sameralnemary.github.io/AgentTrustGate/",
@@ -30,9 +30,9 @@
     }
   },
   "integrations": {
-    "npmSdk": "agent-trust-gate-sdk@1.1.1",
-    "pythonSdk": "agent-trust-gate@1.1.0",
-    "mcpServer": "agent-trust-gate-mcp@1.2.0",
+    "npmSdk": "agent-trust-gate-sdk@3.0.2",
+    "pythonSdk": "agent-trust-gate@1.2.5",
+    "mcpServer": "agent-trust-gate-mcp@1.2.5",
     "agentFrameworks": [
       "LangChain",
       "CrewAI",
