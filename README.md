@@ -3,7 +3,7 @@
 ﻿<h1>AgentTrustGate v3.0</h1>
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agent-trust-gate-sdk) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+[![npm SDK Downloads](https://img.shields.io/npm/dt/agenttrustgate?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
@@ -22,12 +22,12 @@
 | :--- | :--- | :--- |
 | **Target Network** | Base Mainnet (Chain ID: `8453`) | Production L2 Settlement Layer |
 | **Base Builder Code (ERC-8021)** | `bc_zv6ukcfq` |
-| **Core Protocol Contract** | `0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC` | Exact-Match Verified Source & ABI |
+| **Core Protocol Contract** | `0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B` | Exact-Match Verified Source & ABI |
 | **💎 Native ETH** | `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70` | Dynamic Chainlink ETH/USD Oracle Feed |
 | **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
 | **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
 
-[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC)
+[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B)
 
 <a name="live-ecosystem"></a>
 ## 🌐 Live Ecosystem Reference Service (Production on Base Mainnet)
@@ -55,17 +55,17 @@ curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://e
 ### 1. Node.js / Express SDK
 
 ```bash
-npm install agent-trust-gate-sdk
+npm install agenttrustgate
 ```
 
 ```javascript
 const express = require("express");
-const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
+const { AgentTrustGateSDK } = require("agenttrustgate");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
   rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+  contractAddress: "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
 
@@ -84,7 +84,7 @@ pip install "agent-trust-gate[all]"
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
-    contract_address="0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+    contract_address="0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
     provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
 )
 
@@ -120,7 +120,7 @@ npx agent-trust-gate-mcp
 
 ![AgentTrustGate v3.0 Architecture](assets/architecture-overview.jpeg)
 
-> **Architectural Summary:** Incoming traffic from autonomous LLM agents, MCP servers, and enterprise fleets passes through a zero-database `HTTP 402` security gate verified against Base Mainnet (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`), routing **70%** of provider pass fees directly to publishers and **30%** to the protocol treasury with zero fund custody.
+> **Architectural Summary:** Incoming traffic from autonomous LLM agents, MCP servers, and enterprise fleets passes through a zero-database `HTTP 402` security gate verified against Base Mainnet (`0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B`), routing **70%** of provider pass fees directly to publishers and **30%** to the protocol treasury with zero fund custody.
 
 ### 2. Zero-Database HTTP 402 Request Lifecycle
 
@@ -144,7 +144,7 @@ npx agent-trust-gate-mcp
 
 ![Developer Ecosystem](assets/developer-ecosystem.jpeg)
 
-> **Plug-and-Play Integration:** Production-ready packages across **NPM** (`agent-trust-gate-sdk`), **PyPI** (`agent-trust-gate`), and a native **Model Context Protocol** server (`agent-trust-gate-mcp`) enabling autonomous AI agent self-verification.
+> **Plug-and-Play Integration:** Production-ready packages across **NPM** (`agenttrustgate`), **PyPI** (`agent-trust-gate`), and a native **Model Context Protocol** server (`agent-trust-gate-mcp`) enabling autonomous AI agent self-verification.
 
 ### 6. Multi-Framework AI Agent Orchestration (LangChain, CrewAI, AutoGen & OpenAI)
 
@@ -159,7 +159,7 @@ npx agent-trust-gate-mcp
 | :--- | :--- | :--- | :---: |
 | **Static Smart Contract Analysis** | Slither Security Analyzer | 0 Critical / 0 High Vulnerabilities | **PASSED** |
 | **Automated Vulnerability Audit** | SolidityScan Production Audit | **89.35 / 100** (Great Security Rating) | **PASSED** |
-| **Live Mainnet Deployment** | Base L2 (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
+| **Live Mainnet Deployment** | Base L2 (`0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
 | **First-Party Commercial Service** | [AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) | 6/6 OWASP, Chaos & Concurrency Gates | **PRODUCTION** |
 
 ---
@@ -194,7 +194,7 @@ Path: <REQUEST_PATHNAME_WITHOUT_QUERY_STRING>
 ```javascript
 import crypto from "node:crypto";
 import { ethers } from "ethers";
-import { AgentTrustGateSDK } from "agent-trust-gate-sdk";
+import { AgentTrustGateSDK } from "agenttrustgate";
 
 const wallet = new ethers.Wallet(process.env.AGENT_PRIVATE_KEY);
 const providerAddress = "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A";

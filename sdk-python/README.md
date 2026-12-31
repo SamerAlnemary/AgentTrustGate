@@ -63,6 +63,6 @@ schemas = get_openai_tool_schemas()
 ```
 
 ## Verified Protocol Contract (Base Mainnet)
-- **Contract Address:** 0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC
+- **Contract Address:** 0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B
 - **Documentation:** https://sameralnemary.github.io/AgentTrustGate/
 - **Source Code:** https://github.com/SamerAlnemary/AgentTrustGate

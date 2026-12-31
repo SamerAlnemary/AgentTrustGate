@@ -2,7 +2,7 @@
 
 [![M8ven Score](https://m8ven.ai)](https://m8ven.ai)
 
-Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (Claude, ChatGPT, Cursor, LangChain) to verify on-chain trust scores, tier status, pricing, and generate unsigned non-custodial transaction payloads on **Base Mainnet** (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`).
+Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (Claude, ChatGPT, Cursor, LangChain) to verify on-chain trust scores, tier status, pricing, and generate unsigned non-custodial transaction payloads on **Base Mainnet** (`0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B`).
 
 ## Quick Configuration (`claude_desktop_config.json` / MCP Clients)
 
@@ -14,7 +14,7 @@ Official **Model Context Protocol (MCP)** server enabling autonomous AI agents (
       "args": ["-y", "agent-trust-gate-mcp"],
       "env": {
         "BASE_RPC_URL": "https://mainnet.base.org",
-        "AGENT_TRUST_GATE_ADDRESS": "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC"
+        "AGENT_TRUST_GATE_ADDRESS": "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B"
       }
     }
   }

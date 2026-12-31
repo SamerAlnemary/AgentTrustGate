@@ -67,6 +67,8 @@ error CannotDowngradeActiveTier();
     error InvalidPriceBounds();
     error InvalidStalenessWindow();
     error AgentNotSuspended();
+    error UnauthorizedTierUpgrade();
+    error UnauthorizedReporter();
 
     enum Tier {
         None,
@@ -479,6 +481,7 @@ error CannotDowngradeActiveTier();
 
     function reportMisbehavior(address agent, uint8 severity) external whenNotPaused {
         if (!providers[msg.sender].active) revert OnlyActiveProvider();
+        if (sitePassExpiry[agent][msg.sender] == 0) revert UnauthorizedReporter();
         if (severity == 0 || severity > 3) revert InvalidSeverityLevel();
         AgentProfile storage profile = agents[agent];
         if (profile.suspended) revert AgentAlreadySuspended();
@@ -533,6 +536,7 @@ error CannotDowngradeActiveTier();
             profile.tier = Tier.None;
             delete agentReportTimestamps[agent];
             delete agentReportProviders[agent];
+            agentReportCycle[agent] += 1;
             emit AgentSuspended(agent, block.timestamp);
         }
     }
@@ -627,7 +631,11 @@ error CannotDowngradeActiveTier();
         if (hasActiveSub && targetTier < profile.tier) {
             revert CannotDowngradeActiveTier();
         }
+        if (hasActiveSub && targetTier > profile.tier && msg.sender != beneficiaryAgent) {
+            revert UnauthorizedTierUpgrade();
+        }
 
+        uint256 cycleBasePrice = _baseTierPrice(profile, targetTier, cycle);
         usdPrice = _calculateTierPrice(profile, targetTier, cycle);
         uint64 duration = _cycleDuration(cycle);
 
@@ -639,16 +647,22 @@ error CannotDowngradeActiveTier();
 
         uint64 nowTs = uint64(block.timestamp);
         if (hasActiveSub && targetTier > profile.tier) {
-            // Upgrading to a higher tier starts the new tier cycle immediately with prorated credit applied
-            uint256 baseFullPrice = usdPrice;
+            // Upgrading to a higher tier applies prorated credit; any excess credit converts into proportional duration
+            uint256 credit = 0;
             if (profile.lastDuration > 0 && profile.lastPaidUsd > 0) {
                 uint256 remSec = uint256(profile.expiry - nowTs);
-                uint256 credit = (profile.lastPaidUsd * remSec) / uint256(profile.lastDuration);
-                baseFullPrice = usdPrice + credit;
+                credit = (profile.lastPaidUsd * remSec) / uint256(profile.lastDuration);
             }
-            profile.expiry = nowTs + duration;
-            profile.lastPaidUsd = baseFullPrice;
-            profile.lastDuration = duration;
+            uint64 grantedDuration = duration;
+            uint256 recordedValue = cycleBasePrice;
+            if (credit > cycleBasePrice && cycleBasePrice > 0) {
+                grantedDuration = uint64((credit * uint256(duration)) / cycleBasePrice);
+                if (grantedDuration < duration) grantedDuration = duration;
+                recordedValue = credit;
+            }
+            profile.expiry = nowTs + grantedDuration;
+            profile.lastPaidUsd = recordedValue;
+            profile.lastDuration = grantedDuration;
         } else if (hasActiveSub) {
             // Extending same tier accumulates remaining value across the extended window
             uint256 remCredit = 0;
@@ -695,30 +709,31 @@ error CannotDowngradeActiveTier();
 
     /// @notice Executes protocol state transition or read-only query.
 
-    function _calculateTierPrice(AgentProfile memory profile, Tier targetTier, BillingCycle cycle) internal view returns (uint256) {
-        uint256 basePrice;
+    function _baseTierPrice(AgentProfile memory profile, Tier targetTier, BillingCycle cycle) internal view returns (uint256) {
         if (targetTier == Tier.Silver) {
             if (cycle == BillingCycle.Monthly) {
-                basePrice = profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
+                return profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
                     ? (silverMonthlyPrice * (BPS_DENOMINATOR - silverPromoDiscountBps)) / BPS_DENOMINATOR
                     : silverMonthlyPrice;
-            } else {
-                basePrice = cycle == BillingCycle.Quarterly ? silverQuarterlyPrice : silverAnnualPrice;
             }
-        } else if (targetTier == Tier.Gold) {
+            return cycle == BillingCycle.Quarterly ? silverQuarterlyPrice : silverAnnualPrice;
+        }
+        if (targetTier == Tier.Gold) {
             if (cycle == BillingCycle.Monthly) {
-                basePrice = profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
+                return profile.monthlyPromoCyclesUsed < MAX_PROMO_CYCLES
                     ? (goldMonthlyPrice * (BPS_DENOMINATOR - goldPromoDiscountBps)) / BPS_DENOMINATOR
                     : goldMonthlyPrice;
-            } else {
-                basePrice = cycle == BillingCycle.Quarterly ? goldQuarterlyPrice : goldAnnualPrice;
             }
-        } else if (targetTier == Tier.Platinum) {
-            basePrice = cycle == BillingCycle.Monthly ? platinumMonthlyPrice : platinumAnnualPrice;
-        } else {
-            revert InvalidTierSelection();
+            return cycle == BillingCycle.Quarterly ? goldQuarterlyPrice : goldAnnualPrice;
         }
+        if (targetTier == Tier.Platinum) {
+            return cycle == BillingCycle.Monthly ? platinumMonthlyPrice : platinumAnnualPrice;
+        }
+        revert InvalidTierSelection();
+    }
 
+    function _calculateTierPrice(AgentProfile memory profile, Tier targetTier, BillingCycle cycle) internal view returns (uint256) {
+        uint256 basePrice = _baseTierPrice(profile, targetTier, cycle);
         uint64 nowTs = uint64(block.timestamp);
         if (profile.expiry > nowTs && profile.tier != Tier.None && targetTier > profile.tier && profile.lastDuration > 0 && profile.lastPaidUsd > 0) {
             uint256 remainingSeconds = uint256(profile.expiry - nowTs);

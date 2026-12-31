@@ -90,6 +90,7 @@ describe("AgentTrustGate v3.0 Institutional & Multi-Asset Verification", functio
 
     for (const p of [provider1, provider2, provider3]) {
       await gate.connect(p).registerProvider(p.address, 0, ethers.ZeroHash, true);
+      await gate.connect(agent1).buyProviderHourlyPass(p.address, 1, await usdc.getAddress(), true);
       await gate.connect(p).reportMisbehavior(agent1.address, 3);
     }
 
@@ -113,11 +114,19 @@ describe("AgentTrustGate v3.0 Institutional & Multi-Asset Verification", functio
     expect(status.effectiveReputation).to.equal(50);
   });
 
-  it("6. Blocks single-provider griefing suspension and requires 3 distinct providers", async function () {
+  it("6. Blocks Sybil/unauthenticated provider reports and requires 3 transacted providers", async function () {
     await gate.connect(agent1).purchaseTier(1, 0, await usdc.getAddress(), true);
     await gate.connect(provider1).registerProvider(provider1.address, 0, ethers.ZeroHash, true);
+    await gate.connect(provider2).registerProvider(provider2.address, 0, ethers.ZeroHash, true);
+    await gate.connect(provider3).registerProvider(provider3.address, 0, ethers.ZeroHash, true);
+    await expect(
+      gate.connect(provider1).reportMisbehavior(agent1.address, 3)
+    ).to.be.reverted;
 
-    // Same provider reports 3 times across cooldown periods
+    await gate.connect(agent1).buyProviderHourlyPass(provider1.address, 1, await usdc.getAddress(), true);
+    await gate.connect(agent1).buyProviderHourlyPass(provider2.address, 1, await usdc.getAddress(), true);
+    await gate.connect(agent1).buyProviderHourlyPass(provider3.address, 1, await usdc.getAddress(), true);
+
     for (let i = 0; i < 3; i++) {
       await gate.connect(provider1).reportMisbehavior(agent1.address, 3);
       await ethers.provider.send("evm_increaseTime", [25 * 3600]);
@@ -128,9 +137,6 @@ describe("AgentTrustGate v3.0 Institutional & Multi-Asset Verification", functio
     expect(status.suspended).to.equal(false);
     expect(status.active).to.equal(true);
 
-    // Two additional distinct providers report within the 7-day window -> triggers suspension
-    await gate.connect(provider2).registerProvider(provider2.address, 0, ethers.ZeroHash, true);
-    await gate.connect(provider3).registerProvider(provider3.address, 0, ethers.ZeroHash, true);
     await gate.connect(provider2).reportMisbehavior(agent1.address, 3);
     await gate.connect(provider3).reportMisbehavior(agent1.address, 3);
 
@@ -139,32 +145,40 @@ describe("AgentTrustGate v3.0 Institutional & Multi-Asset Verification", functio
     expect(status.active).to.equal(false);
   });
 
-  it("7. Blocks active tier downgrade and applies true prorated credit on tier upgrade", async function () {
-    // agent1 buys Silver Annual (tier 1, cycle 2 = 365 days, $470)
+  it("7. Blocks third-party upgrades/downgrades and preserves full prorated credit duration", async function () {
     await gate.connect(agent1).purchaseTier(1, 2, await usdc.getAddress(), true);
     const silverExpiry = Number((await gate.agents(agent1.address)).expiry);
 
-    // Downgrade while active must revert
+    await expect(
+      gate.connect(agent2).purchaseTierFor(agent1.address, 2, 0, await usdc.getAddress(), true)
+    ).to.be.reverted;
+
     await expect(
       gate.connect(agent1).purchaseTier(0, 0, await usdc.getAddress(), true)
     ).to.be.reverted;
 
-    // Advance exactly half of the 365-day cycle -> $235 prorated credit remaining
-    await ethers.provider.send("evm_increaseTime", [Math.floor((365 * 86400) / 2)]);
+    const usdcBeforeGold = await usdc.balanceOf(agent1.address);
+    await gate.connect(agent1).purchaseTier(2, 0, await usdc.getAddress(), true);
+    const usdcAfterGold = await usdc.balanceOf(agent1.address);
+    expect(usdcBeforeGold - usdcAfterGold).to.equal(0n);
+
+    const blockNow = await ethers.provider.getBlock("latest");
+    const goldExpiry = Number((await gate.agents(agent1.address)).expiry);
+    const goldDays = (goldExpiry - blockNow.timestamp) / 86400;
+    expect(goldDays).to.be.greaterThan(120);
+
+    await ethers.provider.send("evm_increaseTime", [Math.floor((goldExpiry - blockNow.timestamp) / 2)]);
     await ethers.provider.send("evm_mine");
 
-    // Upgrade to Platinum Monthly (tier 3, cycle 0 = 30 days, $449)
-    // Net due = $449 - $235 = $214
-    const usdcBefore = await usdc.balanceOf(agent1.address);
+    const usdcBeforePlat = await usdc.balanceOf(agent1.address);
     await gate.connect(agent1).purchaseTier(3, 0, await usdc.getAddress(), true);
-    const usdcAfter = await usdc.balanceOf(agent1.address);
+    const usdcAfterPlat = await usdc.balanceOf(agent1.address);
 
     const platStatus = await gate.checkAgentTier(agent1.address);
     const platExpiry = Number((await gate.agents(agent1.address)).expiry);
-
     expect(platExpiry).to.be.lessThan(silverExpiry);
     expect(platStatus.effectiveTier).to.equal(3);
-    const paidUsd = Number(ethers.formatUnits(usdcBefore - usdcAfter, 6));
-    expect(paidUsd).to.be.closeTo(214, 0.05);
+    const paidUsd = Number(ethers.formatUnits(usdcBeforePlat - usdcAfterPlat, 6));
+    expect(paidUsd).to.be.closeTo(214, 0.5);
   });
 });

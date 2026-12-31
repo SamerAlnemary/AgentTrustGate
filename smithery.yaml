@@ -9,7 +9,7 @@ startCommand:
         description: "Base Mainnet JSON-RPC endpoint URL"
       agentTrustGateAddress:
         type: string
-        default: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC"
+        default: "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B"
         description: "AgentTrustGate smart contract address on Base Mainnet"
   commandFunction:
     |-
@@ -18,7 +18,7 @@ startCommand:
       args: ['-y', 'agent-trust-gate-mcp'],
       env: {
         BASE_RPC_URL: config.baseRpcUrl || 'https://mainnet.base.org',
-        AGENT_TRUST_GATE_ADDRESS: config.agentTrustGateAddress || '0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC'
+        AGENT_TRUST_GATE_ADDRESS: config.agentTrustGateAddress || '0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B'
       }
     })
 

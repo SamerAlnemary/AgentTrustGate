@@ -3,7 +3,7 @@ const readline = require("readline");
 const { ethers } = require("ethers");
 
 const RPC_URL = process.env.BASE_RPC_URL || "https://mainnet.base.org";
-const CONTRACT_ADDRESS = process.env.AGENT_TRUST_GATE_ADDRESS || "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC";
+const CONTRACT_ADDRESS = process.env.AGENT_TRUST_GATE_ADDRESS || "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B";
 const DEFAULT_USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
 const ABI = [

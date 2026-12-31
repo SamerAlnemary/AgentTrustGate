@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported Versions
-Only the latest verified Base Mainnet deployment (`v3.0.x`) and associated official SDKs (`agent-trust-gate-sdk`, `agent-trust-gate`, `agent-trust-gate-mcp`) are actively supported.
+Only the latest verified Base Mainnet deployment (`v3.0.x`) and associated official SDKs (`agenttrustgate`, `agent-trust-gate`, `agent-trust-gate-mcp`) are actively supported.
 
 ## Architectural Security Guarantees
 - **100% Non-Custodial:** The AgentTrustGate smart contract holds zero user deposits, refundable bonds, or escrowed balances. All settlements execute atomically within the transaction frame.

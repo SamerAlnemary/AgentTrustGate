@@ -15,16 +15,16 @@
 ### Node.js / Express
 
 ```bash
-npm install agent-trust-gate-sdk
+npm install agenttrustgate
 ```
 ```javascript
 const express = require("express");
-const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
+const { AgentTrustGateSDK } = require("agenttrustgate");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
   rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+  contractAddress: "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
 
@@ -36,7 +36,7 @@ app.use("/api/data", gate.expressMiddleware());
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
-    contract_address="0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+    contract_address="0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
     provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
 )
 
@@ -51,7 +51,7 @@ MIT
 ## Official Base Mainnet Deployment (Verified)
 
 - **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC` (Verified on BaseScan)
+- **Contract Address:** `0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B` (Verified on BaseScan)
 - **Accepted Settlement Assets:**
   - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing)
   - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`

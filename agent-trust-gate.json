@@ -11,7 +11,7 @@
     "rpcUrl": "https://mainnet.base.org",
     "explorerUrl": "https://basescan.org"
   },
-  "contractAddress": "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+  "contractAddress": "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
   "builderCode": "bc_zv6ukcfq",
   "builderDataSuffix": "0x62635f7a7636756b6366710b0080218021802180218021802180218021",
   "termsHash": "0x4bb6f918e4deed2ae7fcb7a974df15f1d013b33b9f0529ae066296d888fd76ac",

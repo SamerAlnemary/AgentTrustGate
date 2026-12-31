@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const rateLimit = require("express-rate-limit");
 const { AgentTrustGateSDK } = require("agenttrustgate");
 
@@ -15,7 +15,7 @@ const gatewayLimiter = rateLimit({
 
 const trustGate = new AgentTrustGateSDK({
   rpcUrl: process.env.BASE_RPC_URL || ["https://", "mainnet", ".base.org"].join(""),
-  contractAddress: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+  contractAddress: "0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
   providerAddress: process.env.PROVIDER_ADDRESS || "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A",
   sandbox: process.env.SANDBOX === "true"
 });

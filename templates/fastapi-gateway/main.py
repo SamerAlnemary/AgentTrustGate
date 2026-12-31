@@ -7,7 +7,7 @@ from agent_trust_gate import AgentTrustGateClient
 app = FastAPI(title="AgentTrustGate FastAPI Starter Gateway")
 
 client = AgentTrustGateClient(
-    contract_address="0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
+    contract_address="0xbaaA4a185985A06B6F7750e4036EE0bf457E4a1B",
     provider_address=os.getenv("PROVIDER_ADDRESS", "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A"),
     rpc_url=os.getenv("BASE_RPC_URL", "https://mainnet.base.org"),
 )
