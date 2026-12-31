@@ -24,7 +24,7 @@ const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 const app = express();
 const gate = new AgentTrustGateSDK({
   rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  contractAddress: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
 
@@ -36,7 +36,7 @@ app.use("/api/data", gate.expressMiddleware());
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
-    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+    contract_address="0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
     provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
 )
 
@@ -51,7 +51,7 @@ MIT
 ## Official Base Mainnet Deployment (Verified)
 
 - **Network:** Base Mainnet (Chain ID: `8453`)
-- **Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` (Verified on BaseScan)
+- **Contract Address:** `0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC` (Verified on BaseScan)
 - **Accepted Settlement Assets:**
   - **Native ETH** (Dynamic Chainlink ETH/USD Oracle pricing)
   - **USDC (Circle):** `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`

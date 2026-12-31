@@ -16,7 +16,7 @@
     "AGENT_TRUST_GATE_ADDRESS": {
       "description": "AgentTrustGate smart contract address on Base Mainnet",
       "required": false,
-      "default": "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148"
+      "default": "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC"
     }
   }
 }

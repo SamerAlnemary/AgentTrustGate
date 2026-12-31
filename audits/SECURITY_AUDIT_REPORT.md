@@ -3,7 +3,7 @@
 **Protocol Name:** AgentTrustGate v3.0 (Hardened Institutional Edition)  
 **Author & Lead Architect:** Samer Alnemari  
 **Target Network:** Base Mainnet (`Chain ID: 8453`)  
-**Verified Contract Address:** `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`  
+**Verified Contract Address:** `0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`  
 **Compiler Version:** Solidity `0.8.24` (`optimizer: enabled, runs: 200, viaIR: true, evmVersion: paris`)  
 **Audit Date:** December 2026  
 
@@ -49,4 +49,4 @@ The `AgentTrustGate v3.0` smart contract underwent comprehensive automated stati
 
 1. **Zero-Custody Guarantee:** All incoming `ETH`, `USDC`, and `DAI` settlements are routed atomically within the transaction execution frame (`SafeERC20.safeTransferFrom` and `Address.sendValue`). Contract balance remains `0` at rest.
 2. **Two-Step Administrative Control:** Governed via OpenZeppelin `Ownable2Step` and protected by an emergency `Pausable` circuit breaker.
-3. **Deterministic Exact-Match Verification:** Source code and compiler metadata are publicly verified on BaseScan (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code`).
+3. **Deterministic Exact-Match Verification:** Source code and compiler metadata are publicly verified on BaseScan (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC#code`).

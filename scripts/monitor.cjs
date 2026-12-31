@@ -3,7 +3,7 @@ const { ethers } = require("ethers");
 
 async function checkFullMetrics() {
   const provider = new ethers.JsonRpcProvider(process.env.BASE_RPC_URL);
-  const contractAddr = "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148";
+  const contractAddr = "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC";
   const treasuryAddr = "0xA7c147465b05221d5D544b525E9eAe4fE3310f7e";
   const usdcAddr = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
   const daiAddr = "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb";

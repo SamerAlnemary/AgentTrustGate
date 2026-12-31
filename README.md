@@ -22,12 +22,12 @@
 | :--- | :--- | :--- |
 | **Target Network** | Base Mainnet (Chain ID: `8453`) | Production L2 Settlement Layer |
 | **Base Builder Code (ERC-8021)** | `bc_zv6ukcfq` |
-| **Core Protocol Contract** | `0x3db1C9EAC03636C3738864e9Ee5275FB8035b148` | Exact-Match Verified Source & ABI |
+| **Core Protocol Contract** | `0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC` | Exact-Match Verified Source & ABI |
 | **💎 Native ETH** | `0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70` | Dynamic Chainlink ETH/USD Oracle Feed |
 | **💵 USDC (Circle)** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | Native 6-Decimal Stablecoin Settlement |
 | **🪙 DAI (Decentralized)** | `0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb` | Decentralized 18-Decimal Stablecoin |
 
-[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x3db1C9EAC03636C3738864e9Ee5275FB8035b148)
+[![View on BaseScan](https://img.shields.io/badge/BaseScan-Verified_Contract-0052FF?style=for-the-badge&logo=ethereum&logoColor=white)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC#code) [![SolidityScan Score](https://img.shields.io/badge/SolidityScan-89.35%2F100_GREAT_(0_Crit%2F0_High)-10B981?style=for-the-badge)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC#cards) [![Base Mainnet](https://img.shields.io/badge/Network-Base_Mainnet_(8453)-0B0F19?style=for-the-badge)](https://basescan.org/address/0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC)
 
 <a name="live-ecosystem"></a>
 ## 🌐 Live Ecosystem Reference Service (Production on Base Mainnet)
@@ -65,7 +65,7 @@ const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 const app = express();
 const gate = new AgentTrustGateSDK({
   rpcUrl: "https://mainnet.base.org",
-  contractAddress: "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+  contractAddress: "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
   providerAddress: "YOUR_PROVIDER_WALLET_ADDRESS"
 });
 
@@ -84,7 +84,7 @@ pip install "agent-trust-gate[all]"
 from agent_trust_gate import AgentTrustGateClient
 
 gate = AgentTrustGateClient(
-    contract_address="0x3db1C9EAC03636C3738864e9Ee5275FB8035b148",
+    contract_address="0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC",
     provider_address="YOUR_PROVIDER_WALLET_ADDRESS"
 )
 
@@ -120,7 +120,7 @@ npx agent-trust-gate-mcp
 
 ![AgentTrustGate v3.0 Architecture](assets/architecture-overview.jpeg)
 
-> **Architectural Summary:** Incoming traffic from autonomous LLM agents, MCP servers, and enterprise fleets passes through a zero-database `HTTP 402` security gate verified against Base Mainnet (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`), routing **70%** of provider pass fees directly to publishers and **30%** to the protocol treasury with zero fund custody.
+> **Architectural Summary:** Incoming traffic from autonomous LLM agents, MCP servers, and enterprise fleets passes through a zero-database `HTTP 402` security gate verified against Base Mainnet (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`), routing **70%** of provider pass fees directly to publishers and **30%** to the protocol treasury with zero fund custody.
 
 ### 2. Zero-Database HTTP 402 Request Lifecycle
 
@@ -159,7 +159,7 @@ npx agent-trust-gate-mcp
 | :--- | :--- | :--- | :---: |
 | **Static Smart Contract Analysis** | Slither Security Analyzer | 0 Critical / 0 High Vulnerabilities | **PASSED** |
 | **Automated Vulnerability Audit** | SolidityScan Production Audit | **89.35 / 100** (Great Security Rating) | **PASSED** |
-| **Live Mainnet Deployment** | Base L2 (`0x3db1C9EAC03636C3738864e9Ee5275FB8035b148`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
+| **Live Mainnet Deployment** | Base L2 (`0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC`) | Verified Source & Active Chainlink Oracle | **VERIFIED** |
 | **First-Party Commercial Service** | [AgentSafeReader](https://github.com/SamerAlnemary/AgentSafeReader) | 6/6 OWASP, Chaos & Concurrency Gates | **PRODUCTION** |
 
 ---
@@ -313,6 +313,6 @@ forge test -vv
 
 - **Test Agent Wallet:** `0x409a196Ca2B1b4db77973A58A5aA4626E1b99bD6`
 - **ERC-8004 Identity Mint (ID #1244484):** [View on BaseScan](https://basescan.org/tx/0x25005fa463e59a94487119a08380d231434c82d616a70b6a8ebb98cf14820090)
-- **USDC Approval (.00):** [View on BaseScan](https://basescan.org/tx/0x89e2cf76f05d54434e8f5a73f588b054525ecb3fc45742801e84cc3f8b25fc998)
-- **Hourly Access Pass Settlement (.00 USDC):** [View on BaseScan](https://basescan.org/tx/0x8ab4ef9a525793a97c5c85c797da88be783b2930d793ce569337bb491d9efef1)
+- **USDC Approval (.00):** [View on BaseScan](https://basescan.org/tx/0xf75ef7f4bb371a3a9fe7108bac8d73c6c0c57045e647e46d78bc19b42ad0aff5)
+- **Hourly Access Pass Settlement ($1.00 USDC):** [View on BaseScan](https://basescan.org/tx/0xe282630fdd7a0bb6cce9f1e63332fdb3e584b5d1d5124a8f6404502dc099fc1f)
 - **Authenticated `GET /read` Result:** `HTTP 200 OK` | `X-Agent-Safety: Hidden-Layer-Sanitized`

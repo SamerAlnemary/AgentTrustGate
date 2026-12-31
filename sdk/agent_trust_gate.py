@@ -5,7 +5,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-DEFAULT_CONTRACT_ADDRESS = "0x3db1C9EAC03636C3738864e9Ee5275FB8035b148"
+DEFAULT_CONTRACT_ADDRESS = "0x9Aa9E459d6725F3319dB2cf801F238574fB61cdC"
 DEFAULT_RPC_URL = "https://mainnet.base.org"
 
 DEFAULT_CAPABILITY_TIERS = {
