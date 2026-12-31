@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "agent-trust-gate-express-starter",
   "version": "1.0.0",
   "description": "Ready-to-clone Express gateway protected by AgentTrustGate HTTP 402 & KYA middleware",
@@ -7,7 +7,8 @@
     "start": "node server.js"
   },
   "dependencies": {
-    "agent-trust-gate-sdk": "^1.2.0",
-    "express": "^4.19.2"
+    "agenttrustgate": "^3.0.1",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.5.0"
   }
 }
