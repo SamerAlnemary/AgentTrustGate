@@ -3,7 +3,7 @@
 ﻿<h1>AgentTrustGate v3.0</h1>
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25311343-blue)](https://doi.org/10.5281/zenodo.25311343) [![M8ven Score](https://m8ven.ai/badge/mcp/sameralnemary/agenttrustgate)](https://m8ven.ai/mcp/sameralnemary/agenttrustgate?s=readme) [![agent-trust-gate-mcp MCP server - quality and maintenance score on Glama](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate/badges/score.svg)](https://glama.ai/mcp/servers/SamerAlnemary/AgentTrustGate)<br/>
-[![npm SDK Downloads](https://img.shields.io/npm/dw/agenttrustgate?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
+[![npm SDK Downloads](https://img.shields.io/npm/dt/agent-trust-gate-sdk?label=npm%20SDK&color=cb3837)](https://npmjs.com/package/agenttrustgate) [![npm MCP Downloads](https://img.shields.io/npm/dt/agent-trust-gate-mcp?label=npm%20MCP&color=cb3837)](https://npmjs.com/package/agent-trust-gate-mcp) [![PyPI Downloads](https://img.shields.io/pypi/dm/agent-trust-gate?label=PyPI&color=3775a9)](https://pypi.org/project/agent-trust-gate)
 
 **Autonomous, Non-Custodial On-Chain AI Agent Identity Enhancement, Dynamic Reputation Engine, and Multi-Asset HTTP 402 Access Protocol on Base.**
 
@@ -55,12 +55,12 @@ curl -i "https://agent-safe-reader.agenttrustgate.workers.dev/read?url=https://e
 ### 1. Node.js / Express SDK
 
 ```bash
-npm install agenttrustgate
+npm install agent-trust-gate-sdk
 ```
 
 ```javascript
 const express = require("express");
-const { AgentTrustGateSDK } = require("agenttrustgate");
+const { AgentTrustGateSDK } = require("agent-trust-gate-sdk");
 
 const app = express();
 const gate = new AgentTrustGateSDK({
@@ -194,7 +194,7 @@ Path: <REQUEST_PATHNAME_WITHOUT_QUERY_STRING>
 ```javascript
 import crypto from "node:crypto";
 import { ethers } from "ethers";
-import { AgentTrustGateSDK } from "agenttrustgate";
+import { AgentTrustGateSDK } from "agent-trust-gate-sdk";
 
 const wallet = new ethers.Wallet(process.env.AGENT_PRIVATE_KEY);
 const providerAddress = "0x30CF47b2EEb47721D5cCD11e75cFd86E9BE3935A";
